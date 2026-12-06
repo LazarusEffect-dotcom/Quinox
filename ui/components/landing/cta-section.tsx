@@ -13,7 +13,7 @@ export function CtaSection() {
               <span className="w-8 h-px bg-foreground/30" />
               Innodata AI Hackathon · Track 1
             </span>
-            <h2 className="text-3xl lg:text-5xl font-display tracking-tight">
+            <h2 className="text-[clamp(1.875rem,3.5vw,3rem)] font-medium leading-[1.1] tracking-[-0.03em]">
               Inspect the tasks and validation evidence
             </h2>
             <p className="text-base text-muted-foreground leading-relaxed">

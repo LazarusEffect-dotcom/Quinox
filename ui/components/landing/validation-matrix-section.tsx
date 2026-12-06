@@ -11,7 +11,7 @@ export function ValidationMatrixSection() {
             <span className="w-8 h-px bg-foreground/30" />
             Harbor 0.25.0 Validation Matrix
           </span>
-          <h2 className="text-4xl lg:text-6xl font-display tracking-tight mb-6">
+          <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.03em] mb-6">
             Proven in isolated Docker containers
           </h2>
           <p className="text-lg text-muted-foreground leading-relaxed">

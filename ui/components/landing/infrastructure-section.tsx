@@ -20,7 +20,7 @@ export function InfrastructureSection() {
             <span className="w-8 h-px bg-foreground/30" />
             Architecture & Isolation
           </span>
-          <h2 className="text-4xl lg:text-6xl font-display tracking-tight mb-6">
+          <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.03em] mb-6">
             Clean separation from target source
           </h2>
           <p className="text-lg text-muted-foreground leading-relaxed">

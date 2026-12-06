@@ -29,7 +29,7 @@ export function DevelopersSection() {
             <span className="w-8 h-px bg-foreground/30" />
             Quinox CLI Command Center
           </span>
-          <h2 className="text-4xl lg:text-6xl font-display tracking-tight mb-6">
+          <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.03em] mb-6">
             One CLI from inspection to Harbor check
           </h2>
           <p className="text-lg text-muted-foreground leading-relaxed">

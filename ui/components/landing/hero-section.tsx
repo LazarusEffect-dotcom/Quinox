@@ -64,7 +64,7 @@ export function HeroSection() {
 
         {/* Main headline */}
         <div className="mb-10 max-w-5xl">
-          <h1 className="text-[clamp(2.75rem,7vw,6.5rem)] font-sans font-medium leading-[1.02] tracking-[-0.025em]">
+          <h1 className="text-[clamp(2.5rem,6.5vw,5.75rem)] font-sans font-medium leading-[1.0] tracking-[-0.045em]">
             From Source Code to Validated{" "}
             <span
               key={wordIndex}

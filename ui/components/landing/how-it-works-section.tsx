@@ -60,7 +60,7 @@ export function HowItWorksSection() {
             <span className="w-8 h-px bg-foreground/30" />
             Automated Pipeline
           </span>
-          <h2 className="text-4xl lg:text-6xl font-display tracking-tight mb-6">
+          <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.03em] mb-6">
             From repository to validated task
           </h2>
           <p className="text-lg text-muted-foreground leading-relaxed">
@@ -79,7 +79,7 @@ export function HowItWorksSection() {
                 STEP {item.step}
               </div>
               <div>
-                <h3 className="text-lg font-display tracking-tight mb-2">
+                <h3 className="text-lg font-medium leading-[1.3] tracking-[-0.02em] mb-2">
                   {item.title}
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">

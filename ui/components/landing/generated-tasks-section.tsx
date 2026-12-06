@@ -25,7 +25,7 @@ export function GeneratedTasksSection() {
               <span className="w-8 h-px bg-foreground/30" />
               Generated Tasks Explorer
             </span>
-            <h2 className="text-4xl lg:text-6xl font-display tracking-tight">
+            <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.03em]">
               8 validated Zod tasks
             </h2>
           </div>
@@ -74,7 +74,7 @@ export function GeneratedTasksSection() {
                         {task.surface}
                       </span>
                     </div>
-                    <h3 className="text-xl font-display tracking-tight">
+                    <h3 className="text-xl font-medium leading-[1.3] tracking-[-0.02em]">
                       {task.title}
                     </h3>
                     <p className="text-sm text-muted-foreground max-w-3xl">
