@@ -1,10 +1,26 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { AnimatedSphere } from "./animated-sphere";
 
+const words = ["Tasks.", "Features.", "Challenges.", "Solutions."];
+
 export function HeroSection() {
+  const [wordIndex, setWordIndex] = useState(0);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const interval = setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % words.length);
+    }, 2600);
+    return () => clearInterval(interval);
+  }, []);
   return (
     <section className="relative min-h-[85vh] flex flex-col justify-center overflow-hidden">
       {/* Animated sphere background */}
@@ -48,8 +64,14 @@ export function HeroSection() {
 
         {/* Main headline */}
         <div className="mb-10 max-w-5xl">
-          <h1 className="text-[clamp(2.75rem,7vw,6.5rem)] font-display leading-[0.95] tracking-tight">
-            From Source Code to Validated Coding Tasks.
+          <h1 className="text-[clamp(2.75rem,7vw,6.5rem)] font-sans font-medium leading-[1.02] tracking-[-0.025em]">
+            From Source Code to Validated{" "}
+            <span
+              key={wordIndex}
+              className="inline-block animate-in fade-in slide-in-from-bottom-2 duration-500 motion-reduce:animate-none"
+            >
+              {words[wordIndex]}
+            </span>
           </h1>
         </div>
 
