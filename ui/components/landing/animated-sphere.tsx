@@ -13,48 +13,62 @@ export function AnimatedSphere() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     const chars = "░▒▓█▀▄▌▐│─┤├┴┬╭╮╰╯";
     let time = 0;
+    let width = 0;
+    let height = 0;
+    let isVisible = true;
+    let lastDraw = 0;
 
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resize();
     window.addEventListener("resize", resize);
 
-    const render = () => {
-      const rect = canvas.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
 
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const radius = Math.min(rect.width, rect.height) * 0.525;
+    const drawFrame = () => {
+      if (!width || !height) return;
+      ctx.clearRect(0, 0, width, height);
+
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const radius = Math.min(width, height) * 0.525;
 
       ctx.font = "12px monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const step = 12;
       const points: { x: number; y: number; z: number; char: string }[] = [];
 
-      // Generate sphere points
-      for (let phi = 0; phi < Math.PI * 2; phi += 0.15) {
-        for (let theta = 0; theta < Math.PI; theta += 0.15) {
+      for (let phi = 0; phi < Math.PI * 2; phi += 0.22) {
+        for (let theta = 0; theta < Math.PI; theta += 0.22) {
           const x = Math.sin(theta) * Math.cos(phi + time * 0.5);
           const y = Math.sin(theta) * Math.sin(phi + time * 0.5);
           const z = Math.cos(theta);
 
-          // Rotate around Y axis
           const rotY = time * 0.3;
           const newX = x * Math.cos(rotY) - z * Math.sin(rotY);
           const newZ = x * Math.sin(rotY) + z * Math.cos(rotY);
 
-          // Rotate around X axis
           const rotX = time * 0.2;
           const newY = y * Math.cos(rotX) - newZ * Math.sin(rotX);
           const finalZ = y * Math.sin(rotX) + newZ * Math.cos(rotX);
@@ -71,24 +85,33 @@ export function AnimatedSphere() {
         }
       }
 
-      // Sort by z for depth
       points.sort((a, b) => a.z - b.z);
 
-      // Draw points
-      points.forEach((point) => {
+      for (let i = 0; i < points.length; i++) {
+        const point = points[i];
         const alpha = 0.2 + (point.z + 1) * 0.4;
         ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
         ctx.fillText(point.char, point.x, point.y);
-      });
-
-      time += 0.02;
-      frameRef.current = requestAnimationFrame(render);
+      }
     };
 
-    render();
+    const render = (now: number) => {
+      frameRef.current = requestAnimationFrame(render);
+      if (!isVisible) return;
+      if (now - lastDraw < 33) return;
+      lastDraw = now;
+      drawFrame();
+      time += 0.025;
+    };
+
+    drawFrame();
+    if (!prefersReducedMotion) {
+      frameRef.current = requestAnimationFrame(render);
+    }
 
     return () => {
       window.removeEventListener("resize", resize);
+      observer.disconnect();
       cancelAnimationFrame(frameRef.current);
     };
   }, []);
@@ -97,7 +120,7 @@ export function AnimatedSphere() {
     <canvas
       ref={canvasRef}
       className="w-full h-full"
-      style={{ display: "block" }}
+      aria-hidden="true"
     />
   );
 }

@@ -7,37 +7,37 @@ const features = [
     icon: Search,
     title: "Repository Inspection",
     description:
-      "Verifies .git metadata, pinned commit SHA (b500a2ee), package manifests, nub@0.8.3 toolchain, and baseline test health.",
+      "Checks the Zod project, verifies its selected version, and makes sure the existing tests pass before work begins.",
   },
   {
     icon: Sparkles,
     title: "Task Discovery",
     description:
-      "Scans live Zod v4 source trees at zero cost to detect classic/mini parity gaps and synthesize new feature opportunities.",
+      "Explores the Zod codebase to find useful opportunities for adding new features.",
   },
   {
     icon: FileText,
     title: "Task Specification",
     description:
-      "Converts approved opportunities into self-contained instruction.md requirements, acceptance criteria, and edge cases.",
+      "Turns approved ideas into clear instructions, requirements, and examples of how each new feature should work.",
   },
   {
     icon: GitBranch,
     title: "Reference Implementation",
     description:
-      "Builds reference solutions in isolated detached Git worktrees and captures minimal, clean unified diffs.",
+      "Builds a working version of each feature separately, without changing the original project.",
   },
   {
     icon: ShieldCheck,
     title: "Automated Validation",
     description:
-      "Runs Harbor 0.25.0 nop (0.0), oracle (1.0), and semantic mutation controls inside isolated Docker containers.",
+      "Runs automated tests to check that each task works correctly and that incorrect solutions can be detected.",
   },
   {
     icon: Package,
     title: "Task Packaging",
     description:
-      "Emits Harbor-compliant task bundles with task.toml, Dockerfile, fail_to_pass.json, pass_to_pass.json, and validation/report.json.",
+      "Combines the instructions, working solution, tests, and setup files into a ready-to-use coding task.",
   },
 ];
 

@@ -8,8 +8,8 @@ const navLinks = [
   { name: "Pipeline", href: "#how-it-works" },
   { name: "Tasks", href: "#tasks" },
   { name: "Validation", href: "#validation" },
-  { name: "Architecture", href: "#infrastructure" },
   { name: "CLI", href: "#developers" },
+  { name: "Architecture", href: "#infrastructure" },
 ];
 
 export function Navigation() {
@@ -66,15 +66,20 @@ export function Navigation() {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-4">
-            <a href="#validation" className={`text-foreground/70 hover:text-foreground transition-all duration-500 ${isScrolled ? "text-xs" : "text-sm"}`}>
-              Evidence
+            <a
+              href="https://github.com/LazarusEffect-dotcom/Quinox"
+              target="_blank"
+              rel="noreferrer"
+              className={`text-foreground/70 hover:text-foreground transition-all duration-500 ${isScrolled ? "text-xs" : "text-sm"}`}
+            >
+              GitHub
             </a>
-            <a href="#developers">
+            <a href="#tasks">
               <Button
                 size="sm"
                 className={`bg-foreground hover:bg-foreground/90 text-background rounded-full transition-all duration-500 ${isScrolled ? "px-4 h-8 text-xs" : "px-6"}`}
               >
-                Explore CLI
+                Explore Tasks
               </Button>
             </a>
           </div>
