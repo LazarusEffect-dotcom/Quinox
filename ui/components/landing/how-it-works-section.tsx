@@ -1,5 +1,7 @@
 "use client";
 
+import { Reveal } from "./reveal";
+
 const steps = [
   {
     step: "01",
@@ -54,7 +56,7 @@ const steps = [
 export function HowItWorksSection() {
   return (
     <section id="how-it-works" className="relative py-24 lg:py-32 border-t border-foreground/10">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <Reveal className="max-w-[1400px] mx-auto px-6 lg:px-12">
         <div className="max-w-3xl mb-16">
           <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground mb-4">
             <span className="w-8 h-px bg-foreground/30" />
@@ -70,10 +72,11 @@ export function HowItWorksSection() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {steps.map((item) => (
+          {steps.map((item, idx) => (
             <div
               key={item.step}
-              className="p-6 border border-foreground/15 rounded-xl bg-card flex flex-col justify-between space-y-4"
+              className="reveal-item card-hover p-6 border border-foreground/15 rounded-xl bg-card flex flex-col justify-between space-y-4 hover:border-foreground/30"
+              style={{ transitionDelay: `${idx * 60}ms` }}
             >
               <div className="font-mono text-xs text-muted-foreground">
                 STEP {item.step}
@@ -89,7 +92,7 @@ export function HowItWorksSection() {
             </div>
           ))}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

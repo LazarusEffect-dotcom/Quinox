@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, CheckCircle2, FileCode2, GitCommit } from "lucide-react";
 import { TASKS, type TaskPackage } from "@/lib/quinox-data";
+import { Reveal } from "./reveal";
 
 export function GeneratedTasksSection() {
   const [filter, setFilter] = useState<"all" | "curated" | "dynamic">("all");
@@ -18,7 +19,7 @@ export function GeneratedTasksSection() {
 
   return (
     <section id="tasks" className="relative py-24 lg:py-32 border-t border-foreground/10">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <Reveal className="max-w-[1400px] mx-auto px-6 lg:px-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
           <div>
             <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground mb-4">
@@ -53,7 +54,7 @@ export function GeneratedTasksSection() {
             return (
               <div
                 key={task.id}
-                className="border border-foreground/15 rounded-xl bg-card transition-colors hover:border-foreground/30"
+                className="card-hover border border-foreground/15 rounded-xl bg-card hover:border-foreground/30"
               >
                 <button
                   type="button"
@@ -150,7 +151,7 @@ export function GeneratedTasksSection() {
             );
           })}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

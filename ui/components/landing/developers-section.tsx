@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, Terminal } from "lucide-react";
 import { CLI_COMMANDS } from "@/lib/quinox-data";
+import { Reveal } from "./reveal";
 
 export function DevelopersSection() {
   const [selectedId, setSelectedId] = useState(CLI_COMMANDS[0].id);
@@ -23,7 +24,7 @@ export function DevelopersSection() {
 
   return (
     <section id="developers" className="relative py-24 lg:py-32 border-t border-foreground/10">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <Reveal className="max-w-[1400px] mx-auto px-6 lg:px-12">
         <div className="max-w-3xl mb-16">
           <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground mb-4">
             <span className="w-8 h-px bg-foreground/30" />
@@ -47,7 +48,7 @@ export function DevelopersSection() {
                   key={cmd.id}
                   type="button"
                   onClick={() => setSelectedId(cmd.id)}
-                  className={`w-full text-left px-4 py-3.5 rounded-xl border font-mono text-sm transition-colors flex items-center justify-between ${
+                  className={`btn-press w-full text-left px-4 py-3.5 rounded-xl border font-mono text-sm flex items-center justify-between ${
                     isSelected
                       ? "bg-foreground text-background border-foreground"
                       : "bg-card text-foreground border-foreground/15 hover:border-foreground/30"
@@ -131,7 +132,7 @@ npm link
 quinox run --repo ../zod-repo --mode curated --out runs/curated-pipeline --check --mutate`}
           </pre>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

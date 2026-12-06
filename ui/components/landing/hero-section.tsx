@@ -88,7 +88,7 @@ export function HeroSection() {
             <a href="#tasks">
               <Button
                 size="lg"
-                className="bg-foreground hover:bg-foreground/90 text-background px-8 h-12 text-base rounded-full group"
+                className="btn-press bg-foreground hover:bg-foreground/90 text-background px-8 h-12 text-base rounded-full group"
               >
                 Explore Generated Tasks
                 <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
@@ -98,7 +98,7 @@ export function HeroSection() {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-12 px-8 text-base rounded-full border-foreground/20 hover:bg-foreground/5"
+                className="btn-press h-12 px-8 text-base rounded-full border-foreground/20 hover:bg-foreground/5"
               >
                 Validation Evidence
               </Button>

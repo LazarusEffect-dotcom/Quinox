@@ -1,5 +1,7 @@
 "use client";
 
+import { Reveal } from "./reveal";
+
 const flowNodes = [
   "colinhacks/zod (v4.6.7)",
   "Quinox CLI Pipeline",
@@ -14,7 +16,7 @@ const flowNodes = [
 export function InfrastructureSection() {
   return (
     <section id="infrastructure" className="relative py-24 lg:py-32 border-t border-foreground/10">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <Reveal className="max-w-[1400px] mx-auto px-6 lg:px-12">
         <div className="max-w-3xl mb-16">
           <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground mb-4">
             <span className="w-8 h-px bg-foreground/30" />
@@ -82,7 +84,7 @@ export function InfrastructureSection() {
             </p>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

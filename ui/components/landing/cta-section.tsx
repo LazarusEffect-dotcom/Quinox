@@ -2,11 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { Reveal } from "./reveal";
 
 export function CtaSection() {
   return (
     <section className="relative py-24 lg:py-32 border-t border-foreground/10">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <Reveal className="max-w-[1400px] mx-auto px-6 lg:px-12">
         <div className="p-10 lg:p-16 border border-foreground/15 rounded-2xl bg-card flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl space-y-4">
             <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground">
@@ -26,7 +27,7 @@ export function CtaSection() {
             <a href="#tasks">
               <Button
                 size="lg"
-                className="bg-foreground hover:bg-foreground/90 text-background rounded-full px-8 h-12 text-base group"
+                className="btn-press bg-foreground hover:bg-foreground/90 text-background rounded-full px-8 h-12 text-base group"
               >
                 Explore Generated Tasks
                 <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -36,14 +37,14 @@ export function CtaSection() {
               <Button
                 variant="outline"
                 size="lg"
-                className="rounded-full px-8 h-12 text-base border-foreground/20 hover:bg-foreground/5"
+                className="btn-press rounded-full px-8 h-12 text-base border-foreground/20 hover:bg-foreground/5"
               >
                 Validation Matrix
               </Button>
             </a>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
