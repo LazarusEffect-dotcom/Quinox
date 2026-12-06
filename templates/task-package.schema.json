@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zod AI Coding Task Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "repository",
+    "task",
+    "artifacts",
+    "status"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]{2,63}$"
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "base_commit",
+        "commit_verified",
+        "package_version"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "base_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "commit_verified": {
+          "type": "boolean"
+        },
+        "package_version": {
+          "type": "string"
+        },
+        "node_version": {
+          "type": "string"
+        },
+        "package_manager": {
+          "type": "string"
+        },
+        "package_manager_version": {
+          "type": "string"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "summary",
+        "target_surface",
+        "requirements",
+        "acceptance_criteria",
+        "non_goals"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 5
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 20
+        },
+        "target_surface": {
+          "type": "string"
+        },
+        "requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        },
+        "edge_cases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "non_goals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "test_commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_file",
+        "reference_patch",
+        "feature_tests",
+        "regression_tests",
+        "validation_dir"
+      ],
+      "properties": {
+        "task_file": {
+          "type": "string"
+        },
+        "reference_patch": {
+          "type": "string"
+        },
+        "feature_tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "regression_tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type_tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "validation_dir": {
+          "type": "string"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "blocked",
+        "validation_failed",
+        "ready",
+        "retired"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

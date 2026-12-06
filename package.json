@@ -1,0 +1,23 @@
+{
+  "name": "zod-task-foundation",
+  "version": "1.0.0",
+  "description": "Automated Track 1 Coding Task Factory CLI for colinhacks/zod targeting Innodata Harbor 0.25.x",
+  "type": "module",
+  "bin": {
+    "zod-task": "./dist/cli.js"
+  },
+  "scripts": {
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test dist/**/*.test.js",
+    "zod-task": "node dist/cli.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
