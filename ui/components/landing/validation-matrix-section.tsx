@@ -79,44 +79,71 @@ export function ValidationMatrixSection() {
         </div>
 
         {/* 8-Task Validation Table */}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted-foreground">
+          <span>Mutation reward: lower = tests catch more defects (≤0.40 strong, 0.41–0.70 moderate, &gt;0.70 weak).</span>
+          <span>Harbor 0.25.0 · Verified Dec 2026</span>
+        </div>
         <div className="border border-foreground/15 rounded-xl bg-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-foreground/10 text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                  <th className="py-4 px-6">Task</th>
+                  <th className="py-4 px-6 sticky left-0 bg-card z-10">Task</th>
                   <th className="py-4 px-4">Type</th>
                   <th className="py-4 px-4 text-right">NOP</th>
                   <th className="py-4 px-4 text-right">Oracle</th>
                   <th className="py-4 px-4 text-right">Mutation</th>
-                  <th className="py-4 px-6">Regression / Feature</th>
+                  <th className="py-4 px-4 text-right">Regression</th>
+                  <th className="py-4 px-6 text-right">Feature</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-foreground/10 text-sm">
-                {TASKS.map((task) => (
-                  <tr key={task.id} className="hover:bg-secondary/50 transition-colors">
-                    <td className="py-4 px-6 font-mono font-medium text-foreground">
-                      {task.id}
-                    </td>
-                    <td className="py-4 px-4">
-                      <span className="px-2.5 py-0.5 text-xs font-mono border border-foreground/20 rounded-full text-muted-foreground capitalize">
-                        {task.type}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4 text-right font-mono">
-                      {task.nopReward.toFixed(1)}
-                    </td>
-                    <td className="py-4 px-4 text-right font-mono font-medium">
-                      {task.oracleReward.toFixed(1)}
-                    </td>
-                    <td className="py-4 px-4 text-right font-mono">
-                      {task.mutationReward}
-                    </td>
-                    <td className="py-4 px-6 font-mono text-xs text-muted-foreground">
-                      {task.regressionPassed}/{task.regressionTotal} reg · {task.featurePassed}/{task.featureTotal} feat
-                    </td>
-                  </tr>
-                ))}
+                {TASKS.map((task) => {
+                  const barColor =
+                    task.mutationReward <= 0.4
+                      ? "bg-emerald-600"
+                      : task.mutationReward <= 0.7
+                        ? "bg-amber-500"
+                        : "bg-rose-500";
+                  return (
+                    <tr key={task.id} className="hover:bg-secondary/50 transition-colors">
+                      <td className="py-4 px-6 font-mono font-medium text-foreground sticky left-0 bg-card">
+                        {task.id}
+                      </td>
+                      <td className="py-4 px-4">
+                        <span className="px-2.5 py-0.5 text-xs font-mono border border-foreground/20 rounded-full text-muted-foreground capitalize">
+                          {task.type}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 text-right font-mono tabular-nums">
+                        {task.nopReward.toFixed(1)}
+                      </td>
+                      <td className="py-4 px-4 text-right font-mono font-medium tabular-nums">
+                        {task.oracleReward.toFixed(1)}
+                      </td>
+                      <td
+                        className="py-4 px-4 text-right font-mono tabular-nums"
+                        title={task.mutationNote}
+                      >
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <span>{task.mutationReward}</span>
+                          <span className="w-12 h-1.5 rounded-full bg-secondary overflow-hidden inline-block">
+                            <span
+                              className={`block h-full ${barColor}`}
+                              style={{ width: `${Math.round(task.mutationReward * 100)}%` }}
+                            />
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 text-right font-mono text-xs text-muted-foreground tabular-nums">
+                        {task.regressionPassed}/{task.regressionTotal}
+                      </td>
+                      <td className="py-4 px-6 text-right font-mono text-xs text-muted-foreground tabular-nums">
+                        {task.featurePassed}/{task.featureTotal}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

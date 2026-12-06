@@ -56,8 +56,11 @@ export function HeroSection() {
 
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12 py-28 lg:py-36">
         {/* Eyebrow */}
-        <div className="mb-8">
-          <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground">
+        <div className="mb-8 flex flex-wrap items-center gap-3">
+          <span className="px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-wider border border-foreground/20 rounded-full text-foreground">
+            Innodata AI Hackathon · Track 1
+          </span>
+          <span className="text-sm font-mono text-muted-foreground">
             Real Codebases. Real Features. Benchmark-Ready Tasks.
           </span>
         </div>
@@ -85,25 +88,44 @@ export function HeroSection() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-start gap-4">
-            <a href="#tasks">
+            <a href="#validation">
               <Button
                 size="lg"
                 className="btn-press bg-foreground hover:bg-foreground/90 text-background px-8 h-12 text-base rounded-full group"
               >
-                Explore Generated Tasks
+                View Validation Evidence
                 <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
               </Button>
             </a>
-            <a href="#validation">
+            <a href="#tasks">
               <Button
                 size="lg"
                 variant="outline"
                 className="btn-press h-12 px-8 text-base rounded-full border-foreground/20 hover:bg-foreground/5"
               >
-                Validation Evidence
+                Explore Tasks
               </Button>
             </a>
           </div>
+        </div>
+        {/* Stat strip */}
+        <div className="mt-16 pt-8 border-t border-foreground/10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+          {[
+            { value: "8", label: "Validated Tasks" },
+            { value: "8 / 8", label: "Oracle = 1.0" },
+            { value: "8 / 8", label: "NOP = 0.0" },
+            { value: "69", label: "Feature Tests" },
+            { value: "0", label: "Zod Deps Added" },
+          ].map((stat) => (
+            <div key={stat.label} className="space-y-1">
+              <div className="text-3xl font-medium tabular-nums tracking-tight">
+                {stat.value}
+              </div>
+              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                {stat.label}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

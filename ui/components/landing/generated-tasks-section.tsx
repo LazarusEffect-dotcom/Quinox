@@ -31,10 +31,16 @@ export function GeneratedTasksSection() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 border border-foreground/15 rounded-full p-1 w-fit">
+          <div
+            role="tablist"
+            aria-label="Filter tasks by type"
+            className="flex items-center gap-2 border border-foreground/15 rounded-full p-1 w-fit"
+          >
             {(["all", "curated", "dynamic"] as const).map((tab) => (
               <button
                 key={tab}
+                role="tab"
+                aria-selected={filter === tab}
                 onClick={() => setFilter(tab)}
                 className={`px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-colors ${
                   filter === tab
@@ -84,9 +90,11 @@ export function GeneratedTasksSection() {
                   </div>
 
                   <div className="flex items-center gap-6 shrink-0">
-                    <div className="flex items-center gap-2 text-xs font-mono text-foreground">
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>oracle {task.oracleReward.toFixed(1)}</span>
+                    <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground tabular-nums">
+                      <CheckCircle2 className="w-4 h-4 text-foreground" />
+                      <span>
+                        NOP {task.nopReward.toFixed(1)} → Oracle {task.oracleReward.toFixed(1)} → Mut {task.mutationReward}
+                      </span>
                     </div>
                     {isExpanded ? (
                       <ChevronUp className="w-5 h-5 text-muted-foreground" />
@@ -102,9 +110,9 @@ export function GeneratedTasksSection() {
                       <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                         Base Commit & Surface
                       </div>
-                      <div className="flex items-center gap-2 font-mono text-xs text-foreground break-all">
+                      <div className="flex items-center gap-2 font-mono text-xs text-foreground">
                         <GitCommit className="w-3.5 h-3.5 shrink-0" />
-                        <span>{task.baseCommit}</span>
+                        <span title={task.baseCommit}>{task.baseCommit.slice(0, 7)}…</span>
                       </div>
                       <p className="text-xs text-muted-foreground">
                         Category: <span className="font-mono text-foreground">{task.category}</span>
