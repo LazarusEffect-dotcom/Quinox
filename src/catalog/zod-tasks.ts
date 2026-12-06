@@ -468,20 +468,20 @@ Add first-class array uniqueness validation to Zod v4 across \`core\`, \`classic
     schema: S,
     ..._meta: undefined extends Meta ? [$replace<Meta, S>?] : [$replace<Meta, S>]
   ): this {
+    const alreadyRegistered = this._map.has(schema);
+    const WR = (globalThis as any).WeakRef as (new <T extends object>(target: T) => { deref(): T | undefined }) | undefined;
+    if (!alreadyRegistered && !WR) {
+      throw new Error("WeakRef is required for $ZodRegistry iteration without retaining schemas.");
+    }
     const prevMeta: any = this._map.get(schema);
     if (prevMeta && typeof prevMeta === "object" && typeof prevMeta.id === "string") {
       if (this._idmap.get(prevMeta.id) === schema) {
         this._idmap.delete(prevMeta.id);
       }
     }
-    const alreadyRegistered = this._map.has(schema);
     const meta: any = _meta[0];
     this._map.set(schema, meta!);
-    if (!alreadyRegistered) {
-      const WR = (globalThis as any).WeakRef as (new <T extends object>(target: T) => { deref(): T | undefined }) | undefined;
-      if (!WR) {
-        throw new Error("WeakRef is required for $ZodRegistry iteration without retaining schemas.");
-      }
+    if (!alreadyRegistered && WR) {
       this._refs.push(new WR(schema));
     }
     if (meta && typeof meta === "object" && typeof meta.id === "string") {
