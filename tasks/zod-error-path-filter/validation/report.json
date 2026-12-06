@@ -1,0 +1,103 @@
+{
+  "taskId": "zod-error-path-filter",
+  "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+  "validatedAt": "2026-12-06T11:10:15.030Z",
+  "specValidation": {
+    "taskDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\tasks\\zod-error-path-filter",
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+    "harborLintExitCode": 0,
+    "harborLintOutput": "[]"
+  },
+  "patchHygiene": {
+    "valid": true,
+    "changedFiles": [
+      "packages/zod/src/v4/classic/external.ts",
+      "packages/zod/src/v4/core/errors.ts",
+      "packages/zod/src/v4/mini/external.ts"
+    ],
+    "violations": []
+  },
+  "nop": {
+    "mode": "nop",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 45410,
+    "reward": 0,
+    "details": {
+      "reward": 0,
+      "regression": {
+        "passed": 249,
+        "failed": 0,
+        "pending": 0,
+        "total": 249,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 0,
+        "failed": 9,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 1
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-error-path-filter\\nop",
+    "passedExpectation": true
+  },
+  "oracle": {
+    "mode": "oracle",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 61031,
+    "reward": 1,
+    "details": {
+      "reward": 1,
+      "regression": {
+        "passed": 249,
+        "failed": 0,
+        "pending": 0,
+        "total": 249,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 9,
+        "failed": 0,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 0
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-error-path-filter\\oracle",
+    "passedExpectation": true
+  },
+  "mutation": {
+    "mode": "mutation",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 57906,
+    "reward": 0.5556,
+    "details": {
+      "reward": 0.5556,
+      "regression": {
+        "passed": 249,
+        "failed": 0,
+        "pending": 0,
+        "total": 249,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 5,
+        "failed": 4,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 1
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-error-path-filter\\mutation",
+    "passedExpectation": true,
+    "mutationDescription": "Deliberately skip nested invalid_union/invalid_key/invalid_element recursion in groupErrorByPath and return an empty ZodError instead of null from filterError when zero issues match."
+  },
+  "overallStatus": "ready"
+}

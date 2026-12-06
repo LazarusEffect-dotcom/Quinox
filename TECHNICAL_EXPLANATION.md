@@ -1,8 +1,8 @@
-# Technical Explanation — `zod-task-foundation`
+# Technical Explanation — Quinox (`zod-task-foundation`)
 
 ## 1. System Architecture & Pipeline Flow
 
-`zod-task-foundation` is an isolated TypeScript CLI factory (`zod-task`) built outside `colinhacks/zod` so that Zod's workspace manifests, lockfile (`pnpm-lock.yaml`), and published packages remain completely untouched.
+**Quinox** (`quinox`) is an isolated TypeScript CLI factory built outside `colinhacks/zod` so that Zod's workspace manifests, lockfile (`pnpm-lock.yaml`), and published packages remain completely untouched. In addition to local Harbor `0.25.x` task generation and Docker validation, it provides CodeRabbit-style website connection hooks (`connect`, `status`, `disconnect`, `publish`) documented in `docs/WEBSITE_INTEGRATION.md`.
 
 ```text
   [Pinned Zod Git Checkout @ v4.6.7 (b500a2ee...)]

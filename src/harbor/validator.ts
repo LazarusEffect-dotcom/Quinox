@@ -4,7 +4,23 @@ import type { SpecValidationResult } from "../types.js";
 import { hasCrlf, readUtf8 } from "../utils/fs.js";
 import { runCommand } from "../utils/runner.js";
 
-const SHA40_REGEX = /base_commit\s*=\s*"([0-9a-f]{40})"/;
+/** Extract `base_commit` from the `[metadata]` section of `task.toml`, ignoring comments. */
+export function parseMetadataBaseCommit(tomlText: string): string | undefined {
+  let inMetadata = false;
+  for (const rawLine of tomlText.split(/\r?\n/)) {
+    const stripped = rawLine.replace(/#.*$/, "").trim();
+    if (!stripped) continue;
+    if (stripped.startsWith("[")) {
+      inMetadata = stripped === "[metadata]";
+      continue;
+    }
+    if (inMetadata) {
+      const m = /^base_commit\s*=\s*"([0-9a-f]{40})"$/.exec(stripped);
+      if (m?.[1]) return m[1];
+    }
+  }
+  return undefined;
+}
 
 /** Perform static + Harbor CLI lint validation on a Harbor 0.25.x task directory. */
 export async function validateHarborTaskSpec(taskDir: string): Promise<SpecValidationResult> {
@@ -34,11 +50,9 @@ export async function validateHarborTaskSpec(taskDir: string): Promise<SpecValid
   const tomlPath = path.join(resolved, "task.toml");
   if (fs.existsSync(tomlPath)) {
     const tomlText = readUtf8(tomlPath);
-    const match = SHA40_REGEX.exec(tomlText);
-    if (!match?.[1]) {
-      errors.push("task.toml missing 40-character hex base_commit");
-    } else {
-      baseCommit = match[1];
+    baseCommit = parseMetadataBaseCommit(tomlText);
+    if (!baseCommit) {
+      errors.push("task.toml [metadata] missing 40-character hex base_commit");
     }
   }
 
@@ -94,17 +108,26 @@ export async function validateHarborTaskSpec(taskDir: string): Promise<SpecValid
     timeoutMs: 30_000,
   });
 
-  if (lintRun.evidence.exitCode !== 0 && lintRun.stdout.trim()) {
-    try {
-      const findings = JSON.parse(lintRun.stdout) as Array<{ rule: string; message: string }>;
-      for (const f of findings) {
-        errors.push(`harbor lint [${f.rule}]: ${f.message}`);
+  if (lintRun.evidence.exitCode !== 0) {
+    let parsedFindings = false;
+    if (lintRun.stdout.trim()) {
+      try {
+        const findings = JSON.parse(lintRun.stdout) as Array<{ rule: string; message: string }>;
+        if (Array.isArray(findings) && findings.length > 0) {
+          parsedFindings = true;
+          for (const f of findings) {
+            errors.push(`harbor lint [${f.rule}]: ${f.message}`);
+          }
+        }
+      } catch {
+        // fall through to error below
       }
-    } catch {
-      warnings.push(`harbor lint exited ${lintRun.evidence.exitCode}: ${lintRun.stderr || lintRun.stdout}`);
     }
-  } else if (lintRun.evidence.exitCode !== 0 && lintRun.stderr.trim()) {
-    warnings.push(`harbor lint exited ${lintRun.evidence.exitCode}: ${lintRun.stderr.trim()}`);
+    if (!parsedFindings) {
+      errors.push(
+        `harbor lint failed (exit ${lintRun.evidence.exitCode}): ${(lintRun.stderr || lintRun.stdout).trim() || "unknown error"}`
+      );
+    }
   }
 
   return {

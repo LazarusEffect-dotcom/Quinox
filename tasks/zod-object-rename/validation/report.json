@@ -1,0 +1,102 @@
+{
+  "taskId": "zod-object-rename",
+  "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+  "validatedAt": "2026-12-06T11:13:01.095Z",
+  "specValidation": {
+    "taskDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\tasks\\zod-object-rename",
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+    "harborLintExitCode": 0,
+    "harborLintOutput": "[]"
+  },
+  "patchHygiene": {
+    "valid": true,
+    "changedFiles": [
+      "packages/zod/src/v4/classic/schemas.ts",
+      "packages/zod/src/v4/core/util.ts"
+    ],
+    "violations": []
+  },
+  "nop": {
+    "mode": "nop",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 39897,
+    "reward": 0,
+    "details": {
+      "reward": 0,
+      "regression": {
+        "passed": 316,
+        "failed": 0,
+        "pending": 0,
+        "total": 316,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 0,
+        "failed": 9,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 1
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-object-rename\\nop",
+    "passedExpectation": true
+  },
+  "oracle": {
+    "mode": "oracle",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 57407,
+    "reward": 1,
+    "details": {
+      "reward": 1,
+      "regression": {
+        "passed": 316,
+        "failed": 0,
+        "pending": 0,
+        "total": 316,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 9,
+        "failed": 0,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 0
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-object-rename\\oracle",
+    "passedExpectation": true
+  },
+  "mutation": {
+    "mode": "mutation",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 56546,
+    "reward": 0.7778,
+    "details": {
+      "reward": 0.7778,
+      "regression": {
+        "passed": 316,
+        "failed": 0,
+        "pending": 0,
+        "total": 316,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 7,
+        "failed": 2,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 1
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-object-rename\\mutation",
+    "passedExpectation": true,
+    "mutationDescription": "Deliberately skip collision detection against existing unrenamed keys and duplicate targets in util.rename(), silently overwriting fields."
+  },
+  "overallStatus": "ready"
+}

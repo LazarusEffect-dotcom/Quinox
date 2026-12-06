@@ -1,0 +1,34 @@
+version = "1.4"
+
+[task]
+name = "innodata-zod/zod-object-rename"
+version = "1.0.0"
+description = "Add util.rename() in v4/core/util.ts and .rename(mapping) on ZodObject in v4/classic/schemas.ts with full TypeScript RenameShape type mapping, swap support, and collision guards."
+keywords = ["zod", "typescript", "object", "rename", "schema"]
+
+[metadata]
+task_id = "zod-object-rename"
+title = "Add ZodObject .rename() method with key collision checks and static type mapping"
+repository = "https://github.com/colinhacks/zod"
+base_commit = "b500a2ee95134f81d74da7911d7378dd2853d042"
+license = "MIT"
+language = "typescript"
+package_name = "zod"
+package_version = "4.6.7"
+test_runner = "vitest"
+target_surface = "v4 core + classic"
+difficulty = "large"
+category = "feature-development"
+
+[verifier]
+timeout_sec = 600.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+workdir = "/workspace"

@@ -1,0 +1,66 @@
+diff --git a/packages/zod/src/v4/classic/checks.ts b/packages/zod/src/v4/classic/checks.ts
+index fdc7c6b..faeb838 100644
+--- a/packages/zod/src/v4/classic/checks.ts
++++ b/packages/zod/src/v4/classic/checks.ts
+@@ -29,5 +29,6 @@ export {
+   _toLowerCase as toLowerCase,
+   _toUpperCase as toUpperCase,
+   _slugify as slugify,
++  _collapseWhitespace as collapseWhitespace,
+   type $RefinementCtx as RefinementCtx,
+ } from "../core/index.js";
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 34aca44..024fbea 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -382,6 +382,7 @@ export interface _ZodString<T extends core.$ZodStringInternals<unknown> = core.$
+   toLowerCase(): this;
+   toUpperCase(): this;
+   slugify(): this;
++  collapseWhitespace(options?: core.$ZodCollapseWhitespaceOptions): this;
+ }
+ 
+ /** @internal */
+@@ -445,6 +446,9 @@ export const _ZodString: core.$constructor<_ZodString> = /*@__PURE__*/ core.$con
+       slugify() {
+         return this.check(checks.slugify());
+       },
++      collapseWhitespace(options) {
++        return this.check(checks.collapseWhitespace(options));
++      },
+     }
+   )
+ );
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 962a04b..c92ff30 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1195,6 +1195,18 @@ export function _toUpperCase(): checks.$ZodCheckOverwrite<string> {
+ export function _slugify(): checks.$ZodCheckOverwrite<string> {
+   return _overwrite((input) => util.slugify(input));
+ }
++// collapseWhitespace
++export interface $ZodCollapseWhitespaceOptions {
++  trim?: boolean | undefined;
++}
++// @__NO_SIDE_EFFECTS__
++export function _collapseWhitespace(options?: $ZodCollapseWhitespaceOptions): checks.$ZodCheckOverwrite<string> {
++  const shouldTrim = options?.trim ?? true;
++  return _overwrite((input) => {
++    const collapsed = input.replace(/\s+/g, " ");
++    return shouldTrim ? collapsed.trim() : collapsed;
++  });
++}
+ 
+ ///////  collections   ///////
+ 
+diff --git a/packages/zod/src/v4/mini/checks.ts b/packages/zod/src/v4/mini/checks.ts
+index a0353f7..7d10c97 100644
+--- a/packages/zod/src/v4/mini/checks.ts
++++ b/packages/zod/src/v4/mini/checks.ts
+@@ -30,4 +30,5 @@ export {
+   _trim as trim,
+   _toLowerCase as toLowerCase,
+   _toUpperCase as toUpperCase,
++  _collapseWhitespace as collapseWhitespace,
+ } from "../core/index.js";

@@ -1,14 +1,20 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { connectWebsite, disconnectWebsite, getConnectionStatus } from "./connect/config.js";
+import { publishTaskToWebsite } from "./connect/publish.js";
 import { generateAllHarborTasks, generateHarborTask } from "./harbor/generator.js";
-import { validateHarborTaskSpec } from "./harbor/validator.js";
+import { parseMetadataBaseCommit, validateHarborTaskSpec } from "./harbor/validator.js";
 import { inspectRepository } from "./inspect/repository.js";
 import { planCandidates } from "./planning/candidates.js";
 import { cleanupWorktrees, prepareWorktrees } from "./reference/worktree.js";
 import type { TaskValidationReport } from "./types.js";
-import { writeJsonFile } from "./utils/fs.js";
+import { readUtf8, writeJsonFile } from "./utils/fs.js";
+import { runGitSync } from "./utils/runner.js";
 import { checkHarborTask } from "./validation/checker.js";
+
+export const QUINOX_VERSION = "1.0.0";
 
 export interface ParsedArgs {
   command: string;
@@ -49,12 +55,12 @@ function optionalStringFlag(flags: Record<string, string | boolean>, name: strin
 }
 
 export function formatHelp(): string {
-  return `zod-task — Automated Harbor 0.25.x Coding Task Factory for colinhacks/zod
+  return `quinox v${QUINOX_VERSION} — Automated Harbor 0.25.x Coding Task Factory & Website-Connected CLI
 
 Usage:
-  zod-task <command> [options]
+  quinox <command> [options]
 
-Commands:
+Task Factory Commands:
   inspect           Verify Git commit, manifests, and source/test map for a Zod checkout
                     --repo <path> [--out <dir>] [--allow-dirty]
   plan              Score and verify task candidates against the checked-out Zod codebase
@@ -71,12 +77,28 @@ Commands:
                     --task <task-dir> [--repo <path>] [--out <dir>] [--mutate]
   check-all         Run check across every task directory under --tasks-dir
                     --tasks-dir <dir> [--repo <path>] [--out <dir>] [--mutate]
-  help              Show this help message
+
+Website Integration Commands:
+  connect           Configure the Quinox website endpoint (token stays in env var)
+                    --url <https://...> [--api-key-env <VAR>]
+  status            Show CLI version, connected website URL, and token env status
+  disconnect        Remove saved Quinox website configuration
+  publish           Upload a validated Harbor task package to the connected Quinox website
+                    --task <task-dir> [--url <https://...>] [--dry-run] [--include-solution]
+
+General:
+  --version, -v     Print CLI version
+  help, --help, -h  Show this help message
 `;
 }
 
 async function main(): Promise<void> {
   const { command, flags } = parseCliArgs(process.argv.slice(2));
+
+  if (command === "--version" || command === "-v" || command === "version" || flags.version) {
+    process.stdout.write(`${QUINOX_VERSION}\n`);
+    return;
+  }
 
   if (command === "help" || command === "--help" || command === "-h" || flags.help) {
     process.stdout.write(formatHelp());
@@ -175,8 +197,20 @@ async function main(): Promise<void> {
         cleanupWorktrees(repoPath, worktreesDir, taskId);
         process.stdout.write(JSON.stringify({ cleaned: taskId, worktreesDir }, null, 2) + "\n");
       } else {
-        const { descriptor } = inspectRepository(repoPath);
-        const prepared = prepareWorktrees(repoPath, descriptor.baseCommit, worktreesDir, taskId);
+        const tomlPath = path.join(path.resolve(taskDir), "task.toml");
+        if (!fs.existsSync(tomlPath)) {
+          throw new Error(`Missing task.toml in ${taskDir}`);
+        }
+        const recordedCommit = parseMetadataBaseCommit(readUtf8(tomlPath));
+        if (!recordedCommit) {
+          throw new Error(`task.toml [metadata] missing valid 40-char base_commit in ${tomlPath}`);
+        }
+        try {
+          runGitSync(["cat-file", "-e", `${recordedCommit}^{commit}`], path.resolve(repoPath));
+        } catch {
+          throw new Error(`Recorded base_commit ${recordedCommit} is unavailable in ${repoPath}`);
+        }
+        const prepared = prepareWorktrees(repoPath, recordedCommit, worktreesDir, taskId);
         process.stdout.write(JSON.stringify(prepared, null, 2) + "\n");
       }
       break;
@@ -253,17 +287,55 @@ async function main(): Promise<void> {
       break;
     }
 
+    case "connect": {
+      const url = requireStringFlag(flags, "url");
+      const apiKeyEnv = optionalStringFlag(flags, "api-key-env");
+      const cfg = connectWebsite({ url, apiKeyEnv });
+      process.stdout.write(JSON.stringify(cfg, null, 2) + "\n");
+      break;
+    }
+
+    case "status": {
+      const status = getConnectionStatus(QUINOX_VERSION);
+      process.stdout.write(JSON.stringify(status, null, 2) + "\n");
+      break;
+    }
+
+    case "disconnect": {
+      const res = disconnectWebsite();
+      process.stdout.write(JSON.stringify(res, null, 2) + "\n");
+      break;
+    }
+
+    case "publish": {
+      const taskDir = requireStringFlag(flags, "task");
+      const endpointOverride = optionalStringFlag(flags, "url");
+      const dryRun = flags["dry-run"] === true;
+      const includeSolution = flags["include-solution"] === true;
+      const res = await publishTaskToWebsite(taskDir, { dryRun, includeSolution, endpointOverride });
+      process.stdout.write(JSON.stringify(res, null, 2) + "\n");
+      break;
+    }
+
     default:
-      throw new Error(`Unknown command "${command}". Run "zod-task help" for usage.`);
+      throw new Error(`Unknown command "${command}". Run "quinox help" for usage.`);
   }
 }
 
-const isEntrypoint =
-  process.argv[1] !== undefined &&
-  path.resolve(process.argv[1]).toLowerCase() ===
-    path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")).toLowerCase();
+function isCliEntrypoint(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    const argvPath = fs.realpathSync(path.resolve(process.argv[1]));
+    const modulePath = fs.realpathSync(fileURLToPath(import.meta.url));
+    return process.platform === "win32"
+      ? argvPath.toLowerCase() === modulePath.toLowerCase()
+      : argvPath === modulePath;
+  } catch {
+    return false;
+  }
+}
 
-if (isEntrypoint) {
+if (isCliEntrypoint()) {
   main().catch((err: unknown) => {
     process.stderr.write(`Error: ${err instanceof Error ? err.message : String(err)}\n`);
     process.exit(1);

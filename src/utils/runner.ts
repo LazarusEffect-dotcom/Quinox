@@ -73,13 +73,41 @@ export function runCommand(options: RunCommandOptions): Promise<RunCommandOutput
       env: getEnrichedEnv(env),
       shell: false,
       windowsHide: true,
+      detached: process.platform !== "win32",
     });
 
+    let pipeGraceTimer: NodeJS.Timeout | undefined;
     const timer =
       timeoutMs > 0
         ? setTimeout(() => {
             timedOut = true;
-            child.kill("SIGKILL");
+            if (child.pid !== undefined) {
+              if (process.platform === "win32") {
+                try {
+                  execFileSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+                    windowsHide: true,
+                    stdio: "ignore",
+                  });
+                } catch {
+                  try {
+                    child.kill("SIGKILL");
+                  } catch {
+                    // ignore if already exited
+                  }
+                }
+              } else {
+                try {
+                  process.kill(-child.pid, "SIGKILL");
+                } catch {
+                  try {
+                    child.kill("SIGKILL");
+                  } catch {
+                    // ignore if already exited
+                  }
+                }
+              }
+            }
+            pipeGraceTimer = setTimeout(() => finish(null), 2000);
           }, timeoutMs)
         : undefined;
 
@@ -99,6 +127,7 @@ export function runCommand(options: RunCommandOptions): Promise<RunCommandOutput
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
+      if (pipeGraceTimer) clearTimeout(pipeGraceTimer);
 
       const durationMs = Date.now() - startMs;
       const status = timedOut ? "timed_out" : exitCode === 0 ? "passed" : "failed";

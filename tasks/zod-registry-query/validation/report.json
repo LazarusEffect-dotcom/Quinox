@@ -1,0 +1,101 @@
+{
+  "taskId": "zod-registry-query",
+  "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+  "validatedAt": "2026-12-06T11:21:26.191Z",
+  "specValidation": {
+    "taskDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\tasks\\zod-registry-query",
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+    "harborLintExitCode": 0,
+    "harborLintOutput": "[]"
+  },
+  "patchHygiene": {
+    "valid": true,
+    "changedFiles": [
+      "packages/zod/src/v4/core/registries.ts"
+    ],
+    "violations": []
+  },
+  "nop": {
+    "mode": "nop",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 39342,
+    "reward": 0,
+    "details": {
+      "reward": 0,
+      "regression": {
+        "passed": 60,
+        "failed": 0,
+        "pending": 0,
+        "total": 60,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 0,
+        "failed": 9,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 1
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-registry-query\\nop",
+    "passedExpectation": true
+  },
+  "oracle": {
+    "mode": "oracle",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 56135,
+    "reward": 1,
+    "details": {
+      "reward": 1,
+      "regression": {
+        "passed": 60,
+        "failed": 0,
+        "pending": 0,
+        "total": 60,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 9,
+        "failed": 0,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 0
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-registry-query\\oracle",
+    "passedExpectation": true
+  },
+  "mutation": {
+    "mode": "mutation",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 58706,
+    "reward": 0.5556,
+    "details": {
+      "reward": 0.5556,
+      "regression": {
+        "passed": 60,
+        "failed": 0,
+        "pending": 0,
+        "total": 60,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 5,
+        "failed": 4,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 1
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-registry-query\\mutation",
+    "passedExpectation": true,
+    "mutationDescription": "Deliberately fail to clean up previous id entries on re-registration and skip inherited metadata in find()/entries() by returning raw _map values instead of this.get(schema)."
+  },
+  "overallStatus": "ready"
+}

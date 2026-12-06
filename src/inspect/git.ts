@@ -46,7 +46,7 @@ export function inspectGit(repoPath: string): GitInspection {
   try {
     const rawOrigin = runGitSync(["remote", "get-url", "origin"], resolved).trim();
     if (rawOrigin) {
-      remoteUrl = rawOrigin.replace(/\.git$/, "");
+      remoteUrl = sanitizeRemoteUrl(rawOrigin);
     }
   } catch {
     // fallback if detached local clone without origin
@@ -60,4 +60,25 @@ export function inspectGit(repoPath: string): GitInspection {
     dirtyEntries,
     remoteUrl,
   };
+}
+
+/** Normalize remote URL, stripping any embedded credentials and rejecting host-local origins. */
+export function sanitizeRemoteUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (/^git@github\.com:([^/]+)\/(.+?)(?:\.git)?$/i.test(trimmed)) {
+    const m = /^git@github\.com:([^/]+)\/(.+?)(?:\.git)?$/i.exec(trimmed)!;
+    return `https://github.com/${m[1]}/${m[2]}`;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error(`Unsupported or host-local git remote origin: "${rawUrl}"`);
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error(`Unsupported git remote protocol "${parsed.protocol}" in "${rawUrl}"`);
+  }
+  parsed.username = "";
+  parsed.password = "";
+  return parsed.toString().replace(/\.git$/, "").replace(/\/$/, "");
 }

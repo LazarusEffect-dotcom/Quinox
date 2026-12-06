@@ -113,7 +113,7 @@ export const $ZodCheckUnique: core.$constructor<$ZodCheckUnique<any>> = /*@__PUR
   "$ZodCheckUnique",
   (inst, def) => {
     $ZodCheck.init(inst, def);
-    inst._zod.def.when ??= (payload) => Array.isArray(payload.value);
+    inst._zod.def.when ??= (payload) => Array.isArray(payload.value) && !util.aborted(payload);
 
     inst._zod.check = (payload) => {
       const items = payload.value;
@@ -128,7 +128,9 @@ export const $ZodCheckUnique: core.$constructor<$ZodCheckUnique<any>> = /*@__PUR
             path: [i],
             input: items[i],
             params: { firstIndex, duplicateIndex: i },
-            message: \`Duplicate array element at index \${i} (first seen at index \${firstIndex})\`,
+            ...(!def.error
+              ? { message: \`Duplicate array element at index \${i} (first seen at index \${firstIndex})\` }
+              : {}),
             inst,
             continue: !def.abort,
           });
@@ -460,7 +462,7 @@ Add first-class array uniqueness validation to Zod v4 across \`core\`, \`classic
   }`,
         content: `  _map: WeakMap<Schema, $replace<Meta, Schema>> = new WeakMap();
   _idmap: Map<string, Schema> = new Map();
-  _refs: WeakRef<Schema>[] = [];
+  _refs: { deref(): Schema | undefined }[] = [];
 
   add<S extends Schema>(
     schema: S,
@@ -476,7 +478,8 @@ Add first-class array uniqueness validation to Zod v4 across \`core\`, \`classic
     const meta: any = _meta[0];
     this._map.set(schema, meta!);
     if (!alreadyRegistered) {
-      this._refs.push(new WeakRef(schema));
+      const WR = (globalThis as any).WeakRef as (new <T extends object>(target: T) => { deref(): T | undefined }) | undefined;
+      this._refs.push(WR ? new WR(schema) : { deref: () => schema });
     }
     if (meta && typeof meta === "object" && typeof meta.id === "string") {
       this._idmap.set(meta.id, schema);
@@ -514,7 +517,7 @@ Add first-class array uniqueness validation to Zod v4 across \`core\`, \`classic
 
   entries(): [Schema, $replace<Meta, Schema> | undefined][] {
     const result: [Schema, $replace<Meta, Schema> | undefined][] = [];
-    const alive: WeakRef<Schema>[] = [];
+    const alive: { deref(): Schema | undefined }[] = [];
     for (const ref of this._refs) {
       const schema = ref.deref();
       if (!schema || !this._map.has(schema)) continue;
@@ -583,9 +586,9 @@ test("registry getById retrieves registered schemas and cleans up stale ids", ()
 });
 
 test("registry entries() preserves insertion order and reflects inherited metadata", () => {
-  const reg = z.registry<{ id?: string; description?: string; deprecated?: boolean }>();
+  const reg = z.registry<{ id?: string; description?: string; deprecated?: boolean } | undefined>();
   const base = z.string().register(reg, { id: "base", description: "base desc" });
-  const child = base.optional();
+  const child = base.clone();
   reg.add(child, { deprecated: true });
   const third = z.boolean();
   reg.add(third);
@@ -650,6 +653,7 @@ Extend \`$ZodRegistry\` in \`packages/zod/src/v4/core/registries.ts\` with \`get
 - Re-assigning the same \`id\` to a new schema or removing an unrelated schema must not corrupt \`_idmap\`.
 
 ## Non-goals
+- Keep \`_idmap\` as \`Map<string, Schema>\` for backwards compatibility with existing registry consumers.
 - Do not change the existing WeakMap-backed storage semantics for \`has()\` or \`get()\`.
 - Do not modify \`packages/zod/src/v3\`.
 `,
@@ -741,11 +745,14 @@ export function filterError<T>(
 ): $ZodError<T> | null {
   const matched = error.issues.filter(predicate);
   if (matched.length === 0) return null;
-  const Ctor = (error as any).constructor;
+  const Ctor = (error as any)._zod?.constr ?? (error as any).constructor;
   if (typeof Ctor === "function" && Ctor !== Error && Ctor !== Object) {
     try {
       const cloned = new Ctor(matched);
-      if (cloned && Array.isArray(cloned.issues)) return cloned;
+      if (cloned && Array.isArray(cloned.issues)) {
+        cloned.name = error.name;
+        return cloned;
+      }
     } catch {
       // fall through to $ZodError constructor when a custom subclass takes different args
     }
@@ -853,17 +860,18 @@ test("groupErrorByPath groups nested object, array, union, and root issues", () 
 });
 
 test("groupErrorByPath guards prototype property names safely", () => {
-  const schema = z.record(z.string(), z.string());
-  const input = JSON.parse('{"__proto__": 1, "constructor": 2, "toString": 3}');
-  const res = schema.safeParse(input);
-  expect(res.success).toBe(false);
-  if (!res.success) {
-    const grouped = z.groupErrorByPath(res.error);
-    expect(Object.prototype.hasOwnProperty.call(grouped, "__proto__")).toBe(true);
-    expect(Object.getOwnPropertyDescriptor(grouped, "__proto__")?.value).toHaveLength(1);
-    expect(Object.prototype.hasOwnProperty.call(grouped, "constructor")).toBe(true);
-    expect(Object.prototype.hasOwnProperty.call(grouped, "toString")).toBe(true);
-  }
+  const err = new z.ZodError([
+    { code: "custom", path: ["__proto__"], message: "proto error" },
+    { code: "custom", path: ["constructor"], message: "ctor error" },
+    { code: "custom", path: ["toString"], message: "toString error" },
+  ]);
+  const grouped = z.groupErrorByPath(err);
+  expect(Object.prototype.hasOwnProperty.call(grouped, "__proto__")).toBe(true);
+  expect(Object.getOwnPropertyDescriptor(grouped, "__proto__")?.value).toEqual(["proto error"]);
+  expect(Object.prototype.hasOwnProperty.call(grouped, "constructor")).toBe(true);
+  expect(grouped["constructor"]).toEqual(["ctor error"]);
+  expect(Object.prototype.hasOwnProperty.call(grouped, "toString")).toBe(true);
+  expect(grouped["toString"]).toEqual(["toString error"]);
 });
 
 test("filterError returns a cloned error or null without mutating original", () => {
@@ -1175,7 +1183,7 @@ export type Rename<
   Shape extends schemas.$ZodLooseShape,
   Mapping extends Partial<Record<keyof Shape, string>>,
 > = Flatten<{
-  [K in keyof Shape as K extends keyof Mapping
+  [K in keyof Shape & string as K extends keyof Mapping
     ? Mapping[K] extends string
       ? Mapping[K]
       : K
@@ -1203,6 +1211,9 @@ export function rename(schema: schemas.$ZodObject, mapping: Record<string, strin
     const newKey = (mapping as any)[oldKey];
     if (typeof newKey !== "string" || newKey.length === 0) {
       throw new Error(\`Invalid target key in .rename() for "\${String(oldKey)}": expected a non-empty string\`);
+    }
+    if (newKey === "__proto__") {
+      throw new Error('Reserved target key "__proto__" is not allowed in .rename()');
     }
     if (targetOwners.has(newKey)) {
       throw new Error(\`Duplicate target key in .rename(): "\${newKey}"\`);
@@ -1244,8 +1255,8 @@ export function rename(schema: schemas.$ZodObject, mapping: Record<string, strin
   ): ZodObject<util.Flatten<Omit<Shape, Extract<keyof Shape, keyof M>>>, Config>;
 
   rename<const M extends Partial<Record<keyof Shape, string>>>(
-    mapping: M & Record<Exclude<keyof M, keyof Shape>, never>
-  ): ZodObject<util.Rename<Shape, M>, Config>;`,
+    mapping: M & { [K in keyof M]: K extends keyof Shape ? (undefined extends M[K] ? never : string) : never }
+  ): ZodObject<util.Rename<Shape, M> extends infer R extends core.$ZodShape ? R : core.$ZodShape, Config>;`,
       },
       {
         filePath: "packages/zod/src/v4/classic/schemas.ts",
@@ -1342,6 +1353,7 @@ test("ZodObject.rename() rejects unknown keys, collisions, duplicate targets, an
   expect(() => Base.rename({ a: "b" })).toThrow(/collides/);
   expect(() => Base.rename({ a: "x", b: "x" })).toThrow(/Duplicate target key/);
   expect(() => Base.rename({ a: "" })).toThrow(/non-empty string/);
+  expect(() => Base.rename({ a: "__proto__" })).toThrow(/__proto__/);
 
   const Refined = Base.refine((v) => v.a.length > 0);
   expect(() => Refined.rename({ a: "a2" })).toThrow(/refinements/);
@@ -1363,7 +1375,7 @@ Add a \`.rename(mapping)\` method to \`ZodObject\` (backed by \`util.rename()\` 
    - Throws an \`Error\` if \`mapping\` is not a plain object.
    - Throws an \`Error\` if \`schema\` has attached refinements (\`checks\`), matching \`.pick()\` and \`.omit()\`.
    - Throws an \`Error\` if any source key in \`mapping\` does not exist as an enumerable key in \`schema\`'s shape.
-   - Throws an \`Error\` if any target key is not a non-empty string.
+   - Throws an \`Error\` if any target key is not a non-empty string or is the reserved \`"__proto__"\` key.
    - Throws an \`Error\` if two source keys map to the same target key.
    - Throws an \`Error\` if a target key collides with an existing unrenamed key in the shape.
    - Allows swapping keys (e.g., \`{ a: "b", b: "a" }\`) because both \`a\` and \`b\` are being renamed.

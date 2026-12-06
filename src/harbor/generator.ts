@@ -12,6 +12,25 @@ const PINNED_NODE_IMAGE =
   "node:24.13.0-bookworm-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f";
 const NUB_INSTALL_URL =
   "https://raw.githubusercontent.com/nubjs/nub/0ae8783f1f93763c56dfc827892cfb679e8a0a77/install.sh";
+const CANONICAL_ZOD_CLONE_URL = "https://github.com/colinhacks/zod.git";
+
+/** Validate that a clone URL is an allowed HTTPS GitHub/Zod origin with no credentials or shell metacharacters. */
+export function resolveSafeCloneUrl(repositoryUrl: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(repositoryUrl);
+  } catch {
+    return CANONICAL_ZOD_CLONE_URL;
+  }
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+    throw new Error(`Unsafe repository URL for container clone: "${repositoryUrl}"`);
+  }
+  if (!/^[A-Za-z0-9._:/-]+$/.test(parsed.toString())) {
+    throw new Error(`Repository URL contains disallowed characters: "${repositoryUrl}"`);
+  }
+  const href = parsed.toString().replace(/\/$/, "");
+  return href.endsWith(".git") ? href : `${href}.git`;
+}
 
 /** Build the Harbor 0.25.x task.toml manifest for a Zod feature task. */
 export function buildTaskToml(bp: TaskBlueprint, baseCommit: string, repositoryUrl: string): string {
@@ -55,7 +74,10 @@ workdir = "/workspace"
 
 /** Build the shared Docker environment Dockerfile pinned to the verified base commit. */
 export function buildEnvironmentDockerfile(baseCommit: string, repositoryUrl: string): string {
-  const cloneUrl = repositoryUrl.endsWith(".git") ? repositoryUrl : `${repositoryUrl}.git`;
+  const cloneUrl = resolveSafeCloneUrl(repositoryUrl);
+  if (!/^[0-9a-f]{40}$/.test(baseCommit)) {
+    throw new Error(`Invalid baseCommit SHA for Dockerfile: "${baseCommit}"`);
+  }
   return `FROM ${PINNED_NODE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -70,8 +92,8 @@ RUN curl -fsSL ${NUB_INSTALL_URL} | bash -s -- 0.8.3 \\
 
 WORKDIR /workspace
 
-RUN git clone ${cloneUrl} /workspace \\
-    && git checkout ${baseCommit} \\
+RUN ["git", "clone", "${cloneUrl}", "/workspace"]
+RUN git checkout ${baseCommit} \\
     && test "$(git rev-parse HEAD)" = "${baseCommit}"
 
 RUN nub install --frozen-lockfile \\
@@ -119,8 +141,11 @@ if [ "\${#P2P_FILES[@]}" -gt 0 ]; then
   nub exec --node vitest run --reporter=json --outputFile=/logs/verifier/p2p.json "\${P2P_FILES[@]}" > /logs/verifier/p2p.stdout.log 2> /logs/verifier/p2p.stderr.log || P2P_EXIT=$?
 fi
 
-mkdir -p ${JSON.stringify(targetRelDir)}
-cp "/tests/${testBasename}" ${JSON.stringify(bp.featureTestRepoPath)}
+if ! mkdir -p ${JSON.stringify(targetRelDir)} || ! cp "/tests/${testBasename}" ${JSON.stringify(bp.featureTestRepoPath)}; then
+  echo "Verifier staging failed for ${bp.featureTestRepoPath}" > /logs/verifier/f2p.stderr.log
+  echo "0" > /logs/verifier/reward.txt
+  exit 1
+fi
 
 F2P_EXIT=0
 if [ "\${#F2P_FILES[@]}" -gt 0 ]; then
@@ -144,30 +169,47 @@ const f2p = readReport("/logs/verifier/f2p.json");
 
 const p2pPassed = p2p ? Number(p2p.numPassedTests || 0) : 0;
 const p2pFailed = p2p ? Number(p2p.numFailedTests || 0) : 0;
+const p2pPending = p2p ? Number(p2p.numPendingTests || 0) : 0;
 const p2pTotal = p2p ? Number(p2p.numTotalTests || 0) : 0;
 const p2pSuiteFailed = p2p ? Number(p2p.numFailedTestSuites || 0) : 1;
 
 const f2pPassed = f2p ? Number(f2p.numPassedTests || 0) : 0;
 const f2pFailed = f2p ? Number(f2p.numFailedTests || 0) : 0;
+const f2pPending = f2p ? Number(f2p.numPendingTests || 0) : 0;
 const f2pTotal = f2p ? Number(f2p.numTotalTests || 0) : 0;
 const f2pSuiteFailed = f2p ? Number(f2p.numFailedTestSuites || 0) : 1;
 
 let reward = 0.0;
-const regressionOk = p2pExit === 0 && p2p !== null && p2pTotal > 0 && p2pFailed === 0 && p2pSuiteFailed === 0;
+const regressionOk =
+  p2pExit === 0 &&
+  p2p !== null &&
+  p2pTotal > 0 &&
+  p2pFailed === 0 &&
+  p2pPending === 0 &&
+  p2pPassed === p2pTotal &&
+  p2pSuiteFailed === 0;
+
 if (!regressionOk) {
   reward = 0.0;
 } else if (f2p !== null && f2pTotal > 0) {
-  if (f2pExit === 0 && f2pFailed === 0 && f2pSuiteFailed === 0) {
+  if (
+    f2pExit === 0 &&
+    f2pFailed === 0 &&
+    f2pPending === 0 &&
+    f2pPassed === f2pTotal &&
+    f2pSuiteFailed === 0
+  ) {
     reward = 1.0;
   } else {
-    reward = Number((f2pPassed / f2pTotal).toFixed(4));
+    const ratio = Number((f2pPassed / f2pTotal).toFixed(4));
+    reward = ratio >= 1 ? 0.9999 : ratio;
   }
 }
 
 const details = {
   reward,
-  regression: { passed: p2pPassed, failed: p2pFailed, total: p2pTotal, exitCode: p2pExit },
-  feature: { passed: f2pPassed, failed: f2pFailed, total: f2pTotal, exitCode: f2pExit }
+  regression: { passed: p2pPassed, failed: p2pFailed, pending: p2pPending, total: p2pTotal, exitCode: p2pExit },
+  feature: { passed: f2pPassed, failed: f2pFailed, pending: f2pPending, total: f2pTotal, exitCode: f2pExit }
 };
 fs.writeFileSync("/logs/verifier/reward.txt", String(reward) + "\\n", "utf8");
 fs.writeFileSync("/logs/verifier/reward-details.json", JSON.stringify(details, null, 2) + "\\n", "utf8");

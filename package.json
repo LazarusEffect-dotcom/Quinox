@@ -1,9 +1,10 @@
 {
-  "name": "zod-task-foundation",
+  "name": "quinox",
   "version": "1.0.0",
-  "description": "Automated Track 1 Coding Task Factory CLI for colinhacks/zod targeting Innodata Harbor 0.25.x",
+  "description": "Quinox CLI — Automated Track 1 Coding Task Factory for colinhacks/zod targeting Harbor 0.25.x",
   "type": "module",
   "bin": {
+    "quinox": "./dist/cli.js",
     "zod-task": "./dist/cli.js"
   },
   "scripts": {
@@ -11,6 +12,7 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js",
+    "quinox": "node dist/cli.js",
     "zod-task": "node dist/cli.js"
   },
   "devDependencies": {

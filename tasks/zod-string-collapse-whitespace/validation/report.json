@@ -1,0 +1,104 @@
+{
+  "taskId": "zod-string-collapse-whitespace",
+  "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+  "validatedAt": "2026-12-06T11:27:03.493Z",
+  "specValidation": {
+    "taskDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\tasks\\zod-string-collapse-whitespace",
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+    "harborLintExitCode": 0,
+    "harborLintOutput": "[]"
+  },
+  "patchHygiene": {
+    "valid": true,
+    "changedFiles": [
+      "packages/zod/src/v4/classic/checks.ts",
+      "packages/zod/src/v4/classic/schemas.ts",
+      "packages/zod/src/v4/core/api.ts",
+      "packages/zod/src/v4/mini/checks.ts"
+    ],
+    "violations": []
+  },
+  "nop": {
+    "mode": "nop",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 39534,
+    "reward": 0,
+    "details": {
+      "reward": 0,
+      "regression": {
+        "passed": 261,
+        "failed": 0,
+        "pending": 0,
+        "total": 261,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 0,
+        "failed": 9,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 1
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-string-collapse-whitespace\\nop",
+    "passedExpectation": true
+  },
+  "oracle": {
+    "mode": "oracle",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 57157,
+    "reward": 1,
+    "details": {
+      "reward": 1,
+      "regression": {
+        "passed": 261,
+        "failed": 0,
+        "pending": 0,
+        "total": 261,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 9,
+        "failed": 0,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 0
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-string-collapse-whitespace\\oracle",
+    "passedExpectation": true
+  },
+  "mutation": {
+    "mode": "mutation",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 57782,
+    "reward": 0.3333,
+    "details": {
+      "reward": 0.3333,
+      "regression": {
+        "passed": 261,
+        "failed": 0,
+        "pending": 0,
+        "total": 261,
+        "exitCode": 0
+      },
+      "feature": {
+        "passed": 3,
+        "failed": 6,
+        "pending": 0,
+        "total": 9,
+        "exitCode": 1
+      }
+    },
+    "jobDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\runs\\harbor-validation\\zod-string-collapse-whitespace\\mutation",
+    "passedExpectation": true,
+    "mutationDescription": "Deliberately replace only space literals (/ +/g) instead of all whitespace (/\\s+/g) and always trim even when trim is false."
+  },
+  "overallStatus": "ready"
+}

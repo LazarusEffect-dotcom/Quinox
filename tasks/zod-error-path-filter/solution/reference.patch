@@ -1,0 +1,79 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index ae61fc0..91e8501 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -23,6 +23,8 @@ export {
+   prettifyError,
+   formatError,
+   flattenError,
++  groupErrorByPath,
++  filterError,
+   TimePrecision,
+   util,
+   NEVER,
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 16787cf..c8b3866 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -541,3 +541,48 @@ export function prettifyError(error: StandardSchemaV1.FailureResult): string {
+   // Convert Map to formatted string
+   return lines.join("\n");
+ }
++
++export function groupErrorByPath<T>(error: $ZodError<T>): Record<string, string[]>;
++export function groupErrorByPath<T, U>(error: $ZodError<T>, mapper?: (issue: $ZodIssue) => U): Record<string, U[]>;
++export function groupErrorByPath<T, U>(error: $ZodError<T>, mapper = (issue: $ZodIssue) => issue.message as U) {
++  const grouped: Record<string, U[]> = {};
++  const processError = (err: { issues: $ZodIssue[] }, path: PropertyKey[] = []) => {
++    for (const issue of err.issues) {
++      if (issue.code === "invalid_union" && issue.errors.length) {
++        for (const sub of issue.errors) {
++          processError({ issues: sub }, [...path, ...issue.path]);
++        }
++      } else if (issue.code === "invalid_key" || issue.code === "invalid_element") {
++        processError({ issues: issue.issues }, [...path, ...issue.path]);
++      } else {
++        const key = toDotPath([...path, ...issue.path]);
++        node<U[]>(grouped, key, () => []).push(mapper(issue));
++      }
++    }
++  };
++  processError(error);
++  return grouped;
++}
++
++export function filterError<T>(
++  error: $ZodError<T>,
++  predicate: (issue: $ZodIssue) => boolean
++): $ZodError<T> | null {
++  const matched = error.issues.filter(predicate);
++  if (matched.length === 0) return null;
++  const Ctor = (error as any)._zod?.constr ?? (error as any).constructor;
++  if (typeof Ctor === "function" && Ctor !== Error && Ctor !== Object) {
++    try {
++      const cloned = new Ctor(matched);
++      if (cloned && Array.isArray(cloned.issues)) {
++        cloned.name = error.name;
++        return cloned;
++      }
++    } catch {
++      // fall through to $ZodError constructor when a custom subclass takes different args
++    }
++  }
++  const fallback = new $ZodError(matched) as $ZodError<T>;
++  fallback.name = error.name;
++  return fallback;
++}
+diff --git a/packages/zod/src/v4/mini/external.ts b/packages/zod/src/v4/mini/external.ts
+index 11b0223..a6dd781 100644
+--- a/packages/zod/src/v4/mini/external.ts
++++ b/packages/zod/src/v4/mini/external.ts
+@@ -22,6 +22,8 @@ export {
+   prettifyError,
+   formatError,
+   flattenError,
++  groupErrorByPath,
++  filterError,
+   TimePrecision,
+   util,
+   NEVER,

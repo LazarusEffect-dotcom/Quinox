@@ -1,0 +1,101 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 34aca44..b7b32e5 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1618,6 +1618,10 @@ export interface ZodObject<
+     mask: M & Record<Exclude<keyof M, keyof Shape>, never>
+   ): ZodObject<util.Flatten<Omit<Shape, Extract<keyof Shape, keyof M>>>, Config>;
+ 
++  rename<const M extends Partial<Record<keyof Shape, string>>>(
++    mapping: M & { [K in keyof M]: K extends keyof Shape ? (undefined extends M[K] ? never : string) : never }
++  ): ZodObject<util.Rename<Shape, M> extends infer R extends core.$ZodShape ? R : core.$ZodShape, Config>;
++
+   partial(): ZodObject<
+     {
+       -readonly [k in keyof Shape]: ZodOptional<Shape[k]>;
+@@ -1716,6 +1720,9 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     omit(mask) {
+       return util.omit(this, mask);
+     },
++    rename(mapping) {
++      return util.rename(this, mapping as Record<string, string>);
++    },
+     partial(...args) {
+       return util.partial(ZodOptional, this, args[0]);
+     },
+diff --git a/packages/zod/src/v4/core/util.ts b/packages/zod/src/v4/core/util.ts
+index 8835801..e4ee9fb 100644
+--- a/packages/zod/src/v4/core/util.ts
++++ b/packages/zod/src/v4/core/util.ts
+@@ -766,6 +766,71 @@ export function pick(schema: schemas.$ZodObject, mask: Record<string, unknown>):
+   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] })) as any;
+ }
+ 
++export type Rename<
++  Shape extends schemas.$ZodLooseShape,
++  Mapping extends Partial<Record<keyof Shape, string>>,
++> = Flatten<{
++  [K in keyof Shape & string as K extends keyof Mapping
++    ? Mapping[K] extends string
++      ? Mapping[K]
++      : K
++    : K]: Shape[K];
++}>;
++
++export function rename(schema: schemas.$ZodObject, mapping: Record<string, string>): any {
++  if (!isPlainObject(mapping)) {
++    throw new Error("Invalid input to .rename(): expected a plain object");
++  }
++  const currDef = schema._zod.def;
++  const checks = currDef.checks;
++  if (checks && checks.length > 0) {
++    throw new Error(".rename() cannot be used on object schemas containing refinements");
++  }
++
++  const raw = sourceShape(schema);
++  const renameMap = new Map<PropertyKey, string>();
++  const targetOwners = new Map<string, PropertyKey>();
++
++  for (const oldKey of Reflect.ownKeys(mapping)) {
++    if (!Object.getOwnPropertyDescriptor(raw, oldKey)?.enumerable) {
++      throw new Error(`Unrecognized key in .rename(): "${String(oldKey)}"`);
++    }
++    const newKey = (mapping as any)[oldKey];
++    if (typeof newKey !== "string" || newKey.length === 0) {
++      throw new Error(`Invalid target key in .rename() for "${String(oldKey)}": expected a non-empty string`);
++    }
++    if (newKey === "__proto__") {
++      throw new Error('Reserved target key "__proto__" is not allowed in .rename()');
++    }
++    if (targetOwners.has(newKey)) {
++      throw new Error(`Duplicate target key in .rename(): "${newKey}"`);
++    }
++    targetOwners.set(newKey, oldKey);
++    renameMap.set(oldKey, newKey);
++  }
++
++  for (const existingKey of Reflect.ownKeys(raw)) {
++    if (!Object.getOwnPropertyDescriptor(raw, existingKey)?.enumerable) continue;
++    if (!renameMap.has(existingKey) && typeof existingKey === "string" && targetOwners.has(existingKey)) {
++      throw new Error(`Target key "${existingKey}" in .rename() collides with an existing unrenamed key`);
++    }
++  }
++
++  const newShape: Writeable<schemas.$ZodShape> = {};
++  for (const key of Reflect.ownKeys(raw)) {
++    const desc = Object.getOwnPropertyDescriptor(raw, key);
++    if (!desc?.enumerable) continue;
++    const outKey = renameMap.get(key) ?? key;
++    if (desc.get) {
++      deferProp(newShape, outKey, () => (schema._zod.def.shape as any)[key]);
++    } else {
++      putProp(newShape, outKey, desc.value);
++    }
++  }
++
++  return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] })) as any;
++}
++
+ // the mask keys that select something, checked against the source's shape without resolving it
+ function maskedKeys(schema: schemas.$ZodObject, mask: object): PropertyKey[] {
+   const raw = sourceShape(schema);

@@ -1,0 +1,34 @@
+version = "1.4"
+
+[task]
+name = "innodata-zod/zod-array-unique"
+version = "1.0.0"
+description = "Add first-class uniqueness validation ($ZodCheckUnique / z.unique() / ZodArray.unique()) with optional key selector, structured duplicate issues, and JSON Schema uniqueItems emission."
+keywords = ["zod", "typescript", "array", "unique", "validation"]
+
+[metadata]
+task_id = "zod-array-unique"
+title = "Add array uniqueness validation check and ZodArray .unique() method"
+repository = "https://github.com/colinhacks/zod"
+base_commit = "b500a2ee95134f81d74da7911d7378dd2853d042"
+license = "MIT"
+language = "typescript"
+package_name = "zod"
+package_version = "4.6.7"
+test_runner = "vitest"
+target_surface = "v4 core + classic + mini"
+difficulty = "medium"
+category = "feature-development"
+
+[verifier]
+timeout_sec = 600.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+workdir = "/workspace"
