@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getBlueprintById } from "../catalog/zod-tasks.js";
+import { resolveBlueprint } from "../dynamic/synthesizer.js";
 import { validateHarborTaskSpec } from "../harbor/validator.js";
 import { validatePatchHygiene } from "../reference/patch.js";
 import type { HarborRunOutcome, TaskValidationReport, VerifierDetails } from "../types.js";
@@ -116,6 +116,7 @@ export async function checkHarborTask(options: {
   repoPath?: string;
   outDir: string;
   mutate?: boolean;
+  specPath?: string;
 }): Promise<TaskValidationReport> {
   const resolvedTask = path.resolve(options.taskDir);
   const taskId = path.basename(resolvedTask);
@@ -143,8 +144,8 @@ export async function checkHarborTask(options: {
 
   let mutation: (HarborRunOutcome & { mutationDescription: string }) | undefined;
   if (options.mutate) {
-    const bp = getBlueprintById(taskId);
     const repoPath = options.repoPath ?? path.resolve(resolvedTask, "..", "..", "zod-repo");
+    const bp = resolveBlueprint(repoPath, taskId, options.specPath);
     const baseCommit = specValidation.baseCommit ?? "HEAD";
     mutation = await runMutationControl({
       taskDir: resolvedTask,

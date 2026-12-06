@@ -1,0 +1,62 @@
+{
+  "schema": "quinox.dynamic-validation.v1",
+  "validatedAt": "2026-12-06T13:01:23.027Z",
+  "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+  "packageVersion": "4.6.7",
+  "mode": "dynamic",
+  "totalTasks": 3,
+  "readyCount": 3,
+  "reports": [
+    {
+      "taskId": "zod-mini-parity-slugify",
+      "family": "surface-parity",
+      "overallStatus": "ready",
+      "nopReward": 0,
+      "oracleReward": 1,
+      "mutationReward": 0.3333,
+      "regressionPassed": 225,
+      "regressionTotal": 225,
+      "featurePassed": 6,
+      "featureTotal": 6,
+      "durationsMs": {
+        "nop": 64036,
+        "oracle": 65056,
+        "mutation": 63994
+      }
+    },
+    {
+      "taskId": "zod-number-clamp",
+      "family": "number-overwrite",
+      "overallStatus": "ready",
+      "nopReward": 0,
+      "oracleReward": 1,
+      "mutationReward": 0.5556,
+      "regressionPassed": 156,
+      "regressionTotal": 156,
+      "featurePassed": 9,
+      "featureTotal": 9,
+      "durationsMs": {
+        "nop": 45033,
+        "oracle": 61780,
+        "mutation": 61118
+      }
+    },
+    {
+      "taskId": "zod-format-semver",
+      "family": "string-format",
+      "overallStatus": "ready",
+      "nopReward": 0,
+      "oracleReward": 1,
+      "mutationReward": 0.3333,
+      "regressionPassed": 66,
+      "regressionTotal": 66,
+      "featurePassed": 6,
+      "featureTotal": 6,
+      "durationsMs": {
+        "nop": 42374,
+        "oracle": 73451,
+        "mutation": 65503
+      }
+    }
+  ]
+}

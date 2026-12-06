@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getBlueprintById, ZOD_TASK_BLUEPRINTS } from "../catalog/zod-tasks.js";
+import { ZOD_TASK_BLUEPRINTS } from "../catalog/zod-tasks.js";
+import { discoverDynamicBlueprints, resolveBlueprint } from "../dynamic/synthesizer.js";
 import { inspectRepository } from "../inspect/repository.js";
 import { verifyBlueprintAgainstRepo } from "../planning/candidates.js";
 import { applyFileEdits, captureGitPatch, validatePatchHygiene } from "../reference/patch.js";
@@ -224,17 +225,18 @@ export interface GeneratedTaskResult {
   changedFiles: string[];
 }
 
-/** Generate a complete Harbor 0.25.x task package from a Zod repository checkout and blueprint. */
-export function generateHarborTask(options: {
+/** Generate a complete Harbor 0.25.x task package from a concrete TaskBlueprint object. */
+export function generateHarborTaskFromBlueprint(options: {
   repoPath: string;
-  taskId: string;
+  blueprint: TaskBlueprint;
   outDir: string;
   worktreesDir?: string;
   allowDirty?: boolean;
+  source?: "curated" | "dynamic";
 }): GeneratedTaskResult {
   const { descriptor } = inspectRepository(options.repoPath, { allowDirty: options.allowDirty });
-  const bp = getBlueprintById(options.taskId);
-  const candidate = verifyBlueprintAgainstRepo(options.repoPath, bp);
+  const bp = options.blueprint;
+  const candidate = verifyBlueprintAgainstRepo(options.repoPath, bp, options.source ?? "curated");
   if (!candidate.approved) {
     throw new Error(
       `Candidate ${bp.id} was rejected: alreadyExistsInRepo=${candidate.alreadyExistsInRepo}, hits=${candidate.existingSymbolHits.join(",")}`
@@ -304,7 +306,26 @@ harbor run -p tasks/${bp.id} -a oracle -k 1 -o runs/harbor/${bp.id}-oracle --no-
   }
 }
 
-/** Generate all 5 Zod Harbor 0.25.x tasks. */
+/** Generate a complete Harbor 0.25.x task package by taskId (curated, discovered dynamic, or --spec). */
+export function generateHarborTask(options: {
+  repoPath: string;
+  taskId: string;
+  outDir: string;
+  worktreesDir?: string;
+  allowDirty?: boolean;
+  specPath?: string;
+}): GeneratedTaskResult {
+  const bp = resolveBlueprint(options.repoPath, options.taskId, options.specPath);
+  return generateHarborTaskFromBlueprint({
+    repoPath: options.repoPath,
+    blueprint: bp,
+    outDir: options.outDir,
+    worktreesDir: options.worktreesDir,
+    allowDirty: options.allowDirty,
+  });
+}
+
+/** Generate Harbor 0.25.x tasks for all curated Zod blueprints. */
 export function generateAllHarborTasks(options: {
   repoPath: string;
   outDir: string;
@@ -312,12 +333,48 @@ export function generateAllHarborTasks(options: {
   allowDirty?: boolean;
 }): GeneratedTaskResult[] {
   return ZOD_TASK_BLUEPRINTS.map((bp) =>
-    generateHarborTask({
+    generateHarborTaskFromBlueprint({
       repoPath: options.repoPath,
-      taskId: bp.id,
+      blueprint: bp,
       outDir: options.outDir,
       worktreesDir: options.worktreesDir,
       allowDirty: options.allowDirty,
+      source: "curated",
+    })
+  );
+}
+
+/** Generate Harbor 0.25.x tasks dynamically from live source analysis (or a custom JSON spec file). */
+export function generateDynamicHarborTasks(options: {
+  repoPath: string;
+  outDir: string;
+  worktreesDir?: string;
+  allowDirty?: boolean;
+  limit?: number;
+  specPath?: string;
+}): GeneratedTaskResult[] {
+  if (options.specPath) {
+    const bp = resolveBlueprint(options.repoPath, "", options.specPath);
+    return [
+      generateHarborTaskFromBlueprint({
+        repoPath: options.repoPath,
+        blueprint: bp,
+        outDir: options.outDir,
+        worktreesDir: options.worktreesDir,
+        allowDirty: options.allowDirty,
+        source: "dynamic",
+      }),
+    ];
+  }
+  const { blueprints } = discoverDynamicBlueprints(options.repoPath, { limit: options.limit });
+  return blueprints.map((bp) =>
+    generateHarborTaskFromBlueprint({
+      repoPath: options.repoPath,
+      blueprint: bp,
+      outDir: options.outDir,
+      worktreesDir: options.worktreesDir,
+      allowDirty: options.allowDirty,
+      source: "dynamic",
     })
   );
 }

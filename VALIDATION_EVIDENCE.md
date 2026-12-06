@@ -16,11 +16,25 @@ All validation runs were executed inside isolated Linux Docker containers via **
 | `zod-registry-query` | `v4 core` | `0` (`[]`) | **`0.0`** (`60/60` / `0/9`) | **`1.0`** (`60/60` / `9/9`) | **`0.5556`** (`60/60` / `5/9`) | `39.3s` / `56.1s` / `58.7s` | `ready` |
 | `zod-string-collapse-whitespace` | `v4 core + classic + mini` | `0` (`[]`) | **`0.0`** (`261/261` / `0/9`) | **`1.0`** (`261/261` / `9/9`) | **`0.3333`** (`261/261` / `3/9`) | `39.5s` / `57.2s` / `57.8s` | `ready` |
 
-Per-task validation reports are stored in `tasks/<task-id>/validation/report.json`, and the aggregated summary is stored in `runs/harbor-validation/validation-summary.json`.
+Per-task validation reports are stored in `tasks/<task-id>/validation/report.json`, and the tracked aggregated summary is stored in `docs/validation-summary.json`.
 
 ---
 
-## 2. Semantic Mutation Controls Verified
+## 2. Dynamically Synthesized Task Validation (`3 / 3 Ready` via `quinox run --mode dynamic`)
+
+Executed end-to-end via `quinox run --repo ../zod-repo --mode dynamic --limit 3 --out runs/dynamic-verify --check --mutate` with zero manual edits:
+
+| Task ID | Dynamic Family | `harbor lint` | `nop` Reward (Reg / Feat) | `oracle` Reward (Reg / Feat) | Mutation Reward (Reg / Feat) | Duration (`nop` / `oracle` / `mut`) | Status |
+|---|---|---|---|---|---|---|---|
+| `zod-mini-parity-slugify` | `surface-parity` (live diff) | `0` (`[]`) | **`0.0`** (`225/225` / `0/6`) | **`1.0`** (`225/225` / `6/6`) | **`0.3333`** (`225/225` / `2/6`) | `64.0s` / `65.1s` / `64.0s` | `ready` |
+| `zod-number-clamp` | `number-overwrite` | `0` (`[]`) | **`0.0`** (`156/156` / `0/9`) | **`1.0`** (`156/156` / `9/9`) | **`0.5556`** (`156/156` / `5/9`) | `45.0s` / `61.8s` / `61.1s` | `ready` |
+| `zod-format-semver` | `string-format` | `0` (`[]`) | **`0.0`** (`66/66` / `0/6`) | **`1.0`** (`66/66` / `6/6`) | **`0.3333`** (`66/66` / `2/6`) | `42.4s` / `73.5s` / `65.5s` | `ready` |
+
+Tracked summary: `docs/dynamic-validation-summary.json`.
+
+---
+
+## 3. Semantic Mutation Controls Verified
 
 Every mutation compiles cleanly under Zod's strict TypeScript config (`noUnusedLocals: true`, `noUnusedParameters: true`) and leaves existing regression tests passing, isolating test sensitivity to real behavioral defects:
 
@@ -32,16 +46,16 @@ Every mutation compiles cleanly under Zod's strict TypeScript config (`noUnusedL
 
 ---
 
-## 3. CLI Unit Tests & Global Verification
+## 4. CLI Unit Tests & Global Verification
 
 - **`npm run typecheck` (`tsc --noEmit`):** Passed with `0` errors.
 - **`npm run build` (`tsc`):** Compiled cleanly to `dist/`.
-- **`npm test` (`node --test dist/**/*.test.js`):** **`11 / 11`** unit tests passed (CLI parser, help banner, LF writer & path traversal guard, patch hygiene, rubric scoring, Harbor templates, credential-safe URL validation, `[metadata]` TOML parsing, `validateHarborTaskSpec`, website connect/status/disconnect, and dry-run blind publish payload).
+- **`npm test` (`node --test dist/**/*.test.js`):** **`13 / 13`** unit tests passed (CLI parser, help banner, LF writer & path traversal guard, patch hygiene, rubric scoring, Harbor templates, credential-safe URL validation, `[metadata]` TOML parsing, `validateHarborTaskSpec`, website connect/status/disconnect, dry-run blind publish payload, live `node:http` publish + Bearer auth + `307` redirect refusal + `401` error handling, and live dynamic source analyzer + declarative custom `--spec` synthesis).
 - **Global CLI (`npm link`):** Verified `quinox --version` (`1.0.0`) and `quinox status` from outside `zod-task-foundation/`.
 
 ---
 
-## 4. Documented Failure Cases & Fixes Applied During Engineering
+## 5. Documented Failure Cases & Fixes Applied During Engineering
 
 1. **Git Diff Blank-Line Truncation (`corrupt patch`):** `runGitSync` called `.trimEnd()` on `git diff` output, stripping trailing spaces on blank unified-diff context lines. Fixed by adding `runGitSyncRaw` for patch capture.
 2. **Vitest Typecheck Cross-Contamination in `nop`:** Copying the new feature test into `/workspace` before running `pass_to_pass` tests caused Vitest's global `tsc` check to report `exitCode = 1` on `nop` even when all runtime regression tests passed. Fixed in `buildTestSh()` by running `pass_to_pass` suites before staging the feature test.

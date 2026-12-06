@@ -45,13 +45,15 @@ quinox status
 
 | Command | Purpose |
 |---|---|
+| `quinox run --repo <path> [--mode <curated\|dynamic\|all>] [--limit <n>] [--spec <file>] [--out <dir>] [--check] [--mutate]` | Runs the full automated sequence end-to-end (`inspect` -> `plan` -> `generate` -> `validate-spec` -> optional `check --mutate`) and prints a summary. |
 | `quinox inspect --repo <path> [--out <dir>] [--allow-dirty]` | Verifies `.git`, `git rev-parse HEAD`, cleanliness, manifests, `nub@0.8.3`, sanitizes origin URLs, and emits `repository.json` + `repository-map.json`. |
-| `quinox plan --repo <path> [--out <dir>] [--allow-dirty]` | Verifies candidate features do not exist upstream, validates edit anchors, scores the 6-dimension rubric, and emits `candidates.json`. |
-| `quinox generate --repo <path> (--task-id <id> \| --all) [--out <dir>]` | Generates Harbor `0.25.x` task package(s) using isolated Git worktrees, `git diff`, and patch hygiene checks. |
-| `quinox package --repo <path> --task-id <id> [--out <dir>]` | Alias for `generate --task-id <id>`. |
+| `quinox discover --repo <path> [--out <dir>] [--limit <n>]` | Scans live Zod source files at zero cost to detect classic/mini parity gaps and synthesize new dynamic feature opportunities (`discovered-opportunities.json`). |
+| `quinox plan --repo <path> [--out <dir>] [--include-dynamic] [--dynamic] [--limit <n>] [--allow-dirty]` | Verifies candidate features do not exist upstream, validates edit anchors, scores the 6-dimension rubric, and emits `candidates.json`. |
+| `quinox generate --repo <path> (--task-id <id> \| --all \| --dynamic \| --spec <file>) [--limit <n>] [--out <dir>]` | Generates Harbor `0.25.x` task package(s) from curated blueprints, dynamic discovery, or a declarative `--spec` JSON file using isolated Git worktrees. |
+| `quinox package --repo <path> --task-id <id> [--spec <file>] [--out <dir>]` | Alias for `generate --task-id <id>`. |
 | `quinox validate-spec --task <task-dir>` | Checks required Harbor files, `[metadata].base_commit`, LF endings on `.sh`, zero solution/test leaks, JSON validity, and runs `harbor lint`. |
 | `quinox prepare-worktrees --repo <path> --task <task-dir> [--worktrees-dir <dir>] [--cleanup]` | Creates or cleans up isolated detached `base`, `reference`, and `mutation` Git worktrees pinned to `task.toml`. |
-| `quinox check --task <task-dir> [--repo <path>] [--out <dir>] [--mutate]` | Executes `harbor run` for `nop` (expects `0.0`), `oracle` (expects `1.0`), and optional semantic `mutation` (expects `< 1.0`), writing `validation/report.json`. |
+| `quinox check --task <task-dir> [--repo <path>] [--out <dir>] [--mutate] [--spec <file>]` | Executes `harbor run` for `nop` (expects `0.0`), `oracle` (expects `1.0`), and optional semantic `mutation` (expects `< 1.0`), writing `validation/report.json`. |
 | `quinox check-all --tasks-dir <dir> [--repo <path>] [--out <dir>] [--mutate]` | Runs `check` across every task under `--tasks-dir` and writes `validation-summary.json`. |
 
 ### Website Connection Commands
@@ -69,14 +71,30 @@ See [`docs/WEBSITE_INTEGRATION.md`](docs/WEBSITE_INTEGRATION.md) for the full HT
 
 ## End-to-End Quickstart
 
+### Abstract Single-Command Pipeline (`quinox run`)
+
+```bash
+# Run curated inspect -> plan -> generate -> validate-spec in one command
+quinox run --repo ../zod-repo --mode curated --out runs/curated-pipeline
+
+# Discover & synthesize new dynamic tasks live from source analysis, then verify in Docker (+ mutation)
+quinox run --repo ../zod-repo --mode dynamic --limit 3 --out runs/dynamic-pipeline --check --mutate
+
+# Generate a custom task from a declarative JSON spec without writing TypeScript code edits
+quinox run --repo ../zod-repo --spec path/to/custom-spec.json --out runs/custom-pipeline --check --mutate
+```
+
+### Step-by-Step Commands
+
 ```bash
 # 1. Inspect pinned Zod checkout (v4.6.7)
 quinox inspect --repo ../zod-repo --out runs/inspect
 
-# 2. Plan & score all 5 candidate tasks
-quinox plan --repo ../zod-repo --out runs/plan
+# 2. Discover live dynamic opportunities ($0 source analyzer) & plan candidates
+quinox discover --repo ../zod-repo --out runs/discover
+quinox plan --repo ../zod-repo --include-dynamic --out runs/plan
 
-# 3. Generate all 5 Harbor 0.25.x task packages
+# 3. Generate all 5 curated Harbor 0.25.x task packages (or --dynamic)
 quinox generate --repo ../zod-repo --all --out tasks
 
 # 4. Static + Harbor lint validation on a task

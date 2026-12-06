@@ -65,6 +65,7 @@ export interface RubricScore {
 
 export interface TaskCandidate {
   id: string;
+  source?: "curated" | "dynamic";
   packageName: string;
   title: string;
   difficulty: "small" | "medium" | "large";

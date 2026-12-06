@@ -2,7 +2,7 @@
 
 ## 1. System Architecture & Pipeline Flow
 
-**Quinox** (`quinox`) is an isolated TypeScript CLI factory built outside `colinhacks/zod` so that Zod's workspace manifests, lockfile (`pnpm-lock.yaml`), and published packages remain completely untouched. In addition to local Harbor `0.25.x` task generation and Docker validation, it provides CodeRabbit-style website connection hooks (`connect`, `status`, `disconnect`, `publish`) documented in `docs/WEBSITE_INTEGRATION.md`.
+**Quinox** (`quinox`) is an isolated TypeScript CLI factory built outside `colinhacks/zod` so that Zod's workspace manifests, lockfile (`pnpm-lock.yaml`), and published packages remain completely untouched. It exposes both individual pipeline stage commands and a unified `quinox run` orchestrator, supports both the 5 curated deep-subsystem tasks and a zero-cost live-repo **Dynamic Task Generator** (`src/dynamic/`), and includes CodeRabbit-style website connection hooks (`connect`, `status`, `disconnect`, `publish`) documented in `docs/WEBSITE_INTEGRATION.md`.
 
 ```text
   [Pinned Zod Git Checkout @ v4.6.7 (b500a2ee...)]
@@ -13,12 +13,15 @@
      v3 / v4 core / classic / mini surfaces & tests
                         │
                         ▼
-        2. Candidate Planner & Rubric (planning/*)
-     confirms absent upstream symbols & unique edit anchors;
-     scores 6-dimension rubric (>= 10/12, non-zero criticals)
+        2. Planner & Zero-Cost Dynamic Discovery
+           (planning/* + dynamic/analyzer.ts)
+     diffs classic vs. mini exports live for parity gaps,
+     checks missing checks/formats, slices live anchors,
+     & scores 6-dimension rubric (>= 10/12)
                         │
                         ▼
-        3. Isolated Worktree Patcher (reference/*)
+        3. Isolated Worktree Patcher & Synthesizer
+           (reference/* + dynamic/synthesizer.ts)
      detached base/reference/mutation worktrees;
      captures git diff & checks patch hygiene
                         │
@@ -63,7 +66,11 @@
 - External process invocation uses `spawn(..., { shell: false })` with configurable timeouts and automatic Windows Registry `PATH` enrichment so `docker` and `harbor` resolve deterministically.
 
 ### 2.6 Semantic Mutation Testing (Negative Control)
-- Rather than relying solely on `nop` (where the feature is absent), `zod-task check --mutate` creates a disposable task copy, applies both `referenceEdits` and `mutationEdits` in an isolated worktree, verifies TypeScript builds cleanly (`noUnusedLocals` / `noUnusedParameters` respected), and runs `harbor run -a oracle`. Each mutation introduces a subtle semantic defect (not a syntax/import crash) and proves the test suite drops below `1.0`.
+- Rather than relying solely on `nop` (where the feature is absent), `quinox check --mutate` creates a disposable task copy, applies both `referenceEdits` and `mutationEdits` in an isolated worktree, verifies TypeScript builds cleanly (`noUnusedLocals` / `noUnusedParameters` respected), and runs `harbor run -a oracle`. Each mutation introduces a subtle semantic defect (not a syntax/import crash) and proves the test suite drops below `1.0`.
+
+### 2.7 Zero-Cost Dynamic Task Generator (`src/dynamic/`)
+- Beyond the 5 deep curated tasks, `src/dynamic/analyzer.ts` inspects the checked-out Zod codebase directly (zero paid LLM APIs, zero external runtime dependencies) to parse exported symbols across `core/api.ts`, `core/regexes.ts`, `classic/checks.ts`, `mini/checks.ts`, `classic/schemas.ts`, and `mini/schemas.ts`, diffing classic vs. mini re-exports (automatically catching genuine upstream parity gaps such as `_slugify` in `zod@4.6.7`) and slicing live verbatim edit anchors.
+- `src/dynamic/synthesizer.ts` turns either auto-discovered opportunities (`quinox discover` / `--mode dynamic`) or declarative custom JSON files (`--spec <file>`) across 4 task families (`surface-parity`, `number-overwrite`, `string-format`, `string-overwrite`) into complete Harbor `0.25.x` packages with paired semantic mutations and isolated Vitest test suites, enforcing strict identifier and regex-flag allowlists to avoid code-injection risks.
 
 ---
 

@@ -1,12 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ZOD_TASK_BLUEPRINTS } from "../catalog/zod-tasks.js";
+import { discoverDynamicBlueprints } from "../dynamic/synthesizer.js";
 import { inspectRepository } from "../inspect/repository.js";
 import type { TaskBlueprint, TaskCandidate } from "../types.js";
 import { readUtf8, writeJsonFile } from "../utils/fs.js";
 
 /** Scan target source files in the checked-out repository to verify candidate symbols do not already exist upstream. */
-export function verifyBlueprintAgainstRepo(repoPath: string, bp: TaskBlueprint): TaskCandidate {
+export function verifyBlueprintAgainstRepo(
+  repoPath: string,
+  bp: TaskBlueprint,
+  source: "curated" | "dynamic" = "curated"
+): TaskCandidate {
   const missingSourcePaths: string[] = [];
   for (const rel of bp.sourcePaths) {
     if (!fs.existsSync(path.join(repoPath, rel))) {
@@ -51,6 +56,7 @@ export function verifyBlueprintAgainstRepo(repoPath: string, bp: TaskBlueprint):
 
   return {
     id: bp.id,
+    source,
     packageName: bp.packageName,
     title: bp.title,
     difficulty: bp.difficulty,
@@ -68,13 +74,28 @@ export function verifyBlueprintAgainstRepo(repoPath: string, bp: TaskBlueprint):
   };
 }
 
-/** Plan and verify all candidate tasks against a pinned Zod checkout, writing candidates.json if outDir is set. */
+/** Plan and verify candidate tasks against a pinned Zod checkout, writing candidates.json if outDir is set. */
 export function planCandidates(
   repoPath: string,
-  options: { outDir?: string; allowDirty?: boolean } = {}
+  options: {
+    outDir?: string;
+    allowDirty?: boolean;
+    includeDynamic?: boolean;
+    dynamicOnly?: boolean;
+    limit?: number;
+  } = {}
 ): { baseCommit: string; candidates: TaskCandidate[]; outPath?: string } {
   const { descriptor } = inspectRepository(repoPath, { allowDirty: options.allowDirty });
-  const candidates = ZOD_TASK_BLUEPRINTS.map((bp) => verifyBlueprintAgainstRepo(repoPath, bp));
+  const curatedCandidates = options.dynamicOnly
+    ? []
+    : ZOD_TASK_BLUEPRINTS.map((bp) => verifyBlueprintAgainstRepo(repoPath, bp, "curated"));
+  const dynamicCandidates =
+    options.dynamicOnly || options.includeDynamic
+      ? discoverDynamicBlueprints(repoPath, { limit: options.limit }).blueprints.map((bp) =>
+          verifyBlueprintAgainstRepo(repoPath, bp, "dynamic")
+        )
+      : [];
+  const candidates = [...curatedCandidates, ...dynamicCandidates];
 
   let outPath: string | undefined;
   if (options.outDir) {

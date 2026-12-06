@@ -1,0 +1,67 @@
+{
+  "validatedAt": "2026-12-06T11:47:38.487Z",
+  "totalTasks": 5,
+  "readyCount": 5,
+  "reports": [
+    {
+      "taskId": "zod-array-unique",
+      "overallStatus": "ready",
+      "nopReward": 0,
+      "oracleReward": 1,
+      "mutationReward": 0.8333,
+      "regressionPassed": 588,
+      "regressionTotal": 588,
+      "featurePassed": 12,
+      "featureTotal": 12,
+      "validatedAt": "2026-12-06T11:24:16.782Z"
+    },
+    {
+      "taskId": "zod-error-path-filter",
+      "overallStatus": "ready",
+      "nopReward": 0,
+      "oracleReward": 1,
+      "mutationReward": 0.5556,
+      "regressionPassed": 249,
+      "regressionTotal": 249,
+      "featurePassed": 9,
+      "featureTotal": 9,
+      "validatedAt": "2026-12-06T11:10:15.030Z"
+    },
+    {
+      "taskId": "zod-object-rename",
+      "overallStatus": "ready",
+      "nopReward": 0,
+      "oracleReward": 1,
+      "mutationReward": 0.7778,
+      "regressionPassed": 316,
+      "regressionTotal": 316,
+      "featurePassed": 9,
+      "featureTotal": 9,
+      "validatedAt": "2026-12-06T11:41:22.078Z"
+    },
+    {
+      "taskId": "zod-registry-query",
+      "overallStatus": "ready",
+      "nopReward": 0,
+      "oracleReward": 1,
+      "mutationReward": 0.5556,
+      "regressionPassed": 60,
+      "regressionTotal": 60,
+      "featurePassed": 9,
+      "featureTotal": 9,
+      "validatedAt": "2026-12-06T11:47:38.398Z"
+    },
+    {
+      "taskId": "zod-string-collapse-whitespace",
+      "overallStatus": "ready",
+      "nopReward": 0,
+      "oracleReward": 1,
+      "mutationReward": 0.3333,
+      "regressionPassed": 261,
+      "regressionTotal": 261,
+      "featurePassed": 9,
+      "featureTotal": 9,
+      "validatedAt": "2026-12-06T11:27:03.493Z"
+    }
+  ]
+}
