@@ -109,6 +109,30 @@ quinox publish --task tasks/zod-array-unique --url https://api.quinox.dev --dry-
 
 ---
 
+## Clean Docker Reproducibility (For Judges)
+
+To verify everything from a fresh machine with **Docker** and **Harbor `0.25.0`** (`pip install "harbor==0.25.*"`) without any local path assumptions:
+
+```bash
+# 1. Clone Quinox and the pinned Zod target repository side-by-side
+git clone https://github.com/LazarusEffect-dotcom/Quinox.git
+git clone --branch v4.6.7 --depth 1 https://github.com/colinhacks/zod.git zod-repo
+
+# 2. Build and link Quinox CLI
+cd Quinox
+npm install && npm run build && npm test && npm link
+
+# 3. Verify any generated task directly in Harbor Docker containers
+harbor lint tasks/zod-array-unique
+harbor run -p tasks/zod-array-unique -a nop -k 1 -o runs/nop -y      # expects reward: 0.0
+harbor run -p tasks/zod-array-unique -a oracle -k 1 -o runs/oracle -y # expects reward: 1.0
+
+# 4. Or run the full automated factory end-to-end against zod-repo
+quinox run --repo ../zod-repo --mode curated --out runs/verify --check --mutate
+```
+
+---
+
 ## Generated Task Suite (`zod@4.6.7`, `b500a2ee95134f81d74da7911d7378dd2853d042`)
 
 1. **`zod-array-unique`** (`v4 core + classic + mini`, `medium`) — `$ZodCheckUnique`, `z.unique()`, `ZodArray.prototype.unique()` with structural deep equality, `by` selector, structured issues, and JSON Schema `uniqueItems`.
