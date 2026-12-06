@@ -43,8 +43,19 @@ const features = [
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="relative py-24 lg:py-32 border-t border-foreground/10">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+    <section id="features" className="relative overflow-hidden py-24 lg:py-32 border-t border-foreground/10">
+      {/* Subtle ambient CSS background */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        <div
+          className="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-foreground/[0.03] blur-3xl animate-subtle-drift"
+        />
+        <div
+          className="absolute -bottom-24 -left-24 w-[380px] h-[380px] rounded-full bg-foreground/[0.025] blur-3xl animate-subtle-drift"
+          style={{ animationDelay: "-9s" }}
+        />
+      </div>
+
+      <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12">
         <div className="max-w-3xl mb-16">
           <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground mb-4">
             <span className="w-8 h-px bg-foreground/30" />
