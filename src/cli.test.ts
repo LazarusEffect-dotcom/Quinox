@@ -162,6 +162,8 @@ base_commit = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 base_commit = "${ZOD_BASE_COMMIT}" # inline comment
 `;
   assert.equal(parseMetadataBaseCommit(sample), ZOD_BASE_COMMIT);
+  const spacedHeader = `[ metadata ]\nbase_commit = "${ZOD_BASE_COMMIT}"\n`;
+  assert.equal(parseMetadataBaseCommit(spacedHeader), ZOD_BASE_COMMIT);
   assert.equal(parseMetadataBaseCommit("# base_commit = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n"), undefined);
 });
 

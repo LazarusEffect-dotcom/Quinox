@@ -47,6 +47,10 @@ test("ZodObject.rename() supports key swaps and preserves strict/loose/catchall 
   expect(json.required?.slice().sort()).toEqual(["a", "b"]);
   expect((json.properties?.a as any)?.type).toBe("number");
   expect((json.properties?.b as any)?.type).toBe("string");
+
+  const Mixed = z.object({ 0: z.string(), keep: z.boolean() }).rename({ 0: "first" });
+  expectTypeOf<z.infer<typeof Mixed>>().toEqualTypeOf<{ first: string; keep: boolean }>();
+  expect(Mixed.parse({ first: "ok", keep: true })).toEqual({ first: "ok", keep: true });
 });
 
 test("ZodObject.rename() rejects unknown keys, collisions, duplicate targets, and refinements", () => {

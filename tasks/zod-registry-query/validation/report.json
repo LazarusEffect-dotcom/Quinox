@@ -1,7 +1,7 @@
 {
   "taskId": "zod-registry-query",
   "baseCommit": "b500a2ee95134f81d74da7911d7378dd2853d042",
-  "validatedAt": "2026-12-06T11:21:26.191Z",
+  "validatedAt": "2026-12-06T11:38:11.226Z",
   "specValidation": {
     "taskDir": "D:\\FunPlus\\Desktop\\Quinox\\zod-task-foundation\\tasks\\zod-registry-query",
     "valid": true,
@@ -22,7 +22,7 @@
     "mode": "nop",
     "exitCode": 0,
     "timedOut": false,
-    "durationMs": 39342,
+    "durationMs": 46670,
     "reward": 0,
     "details": {
       "reward": 0,
@@ -48,7 +48,7 @@
     "mode": "oracle",
     "exitCode": 0,
     "timedOut": false,
-    "durationMs": 56135,
+    "durationMs": 62250,
     "reward": 1,
     "details": {
       "reward": 1,
@@ -74,7 +74,7 @@
     "mode": "mutation",
     "exitCode": 0,
     "timedOut": false,
-    "durationMs": 58706,
+    "durationMs": 62233,
     "reward": 0.5556,
     "details": {
       "reward": 0.5556,

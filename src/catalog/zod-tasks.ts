@@ -479,7 +479,10 @@ Add first-class array uniqueness validation to Zod v4 across \`core\`, \`classic
     this._map.set(schema, meta!);
     if (!alreadyRegistered) {
       const WR = (globalThis as any).WeakRef as (new <T extends object>(target: T) => { deref(): T | undefined }) | undefined;
-      this._refs.push(WR ? new WR(schema) : { deref: () => schema });
+      if (!WR) {
+        throw new Error("WeakRef is required for $ZodRegistry iteration without retaining schemas.");
+      }
+      this._refs.push(new WR(schema));
     }
     if (meta && typeof meta === "object" && typeof meta.id === "string") {
       this._idmap.set(meta.id, schema);
@@ -1183,7 +1186,7 @@ export type Rename<
   Shape extends schemas.$ZodLooseShape,
   Mapping extends Partial<Record<keyof Shape, string>>,
 > = Flatten<{
-  [K in keyof Shape & string as K extends keyof Mapping
+  [K in keyof Shape as K extends keyof Mapping
     ? Mapping[K] extends string
       ? Mapping[K]
       : K
@@ -1345,6 +1348,10 @@ test("ZodObject.rename() supports key swaps and preserves strict/loose/catchall 
   expect(json.required?.slice().sort()).toEqual(["a", "b"]);
   expect((json.properties?.a as any)?.type).toBe("number");
   expect((json.properties?.b as any)?.type).toBe("string");
+
+  const Mixed = z.object({ 0: z.string(), keep: z.boolean() }).rename({ 0: "first" });
+  expectTypeOf<z.infer<typeof Mixed>>().toEqualTypeOf<{ first: string; keep: boolean }>();
+  expect(Mixed.parse({ first: "ok", keep: true })).toEqual({ first: "ok", keep: true });
 });
 
 test("ZodObject.rename() rejects unknown keys, collisions, duplicate targets, and refinements", () => {

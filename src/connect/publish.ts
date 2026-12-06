@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { parseMetadataBaseCommit } from "../harbor/validator.js";
+import { parseMetadataBaseCommit, validateTestManifestArray } from "../harbor/validator.js";
 import type { TaskValidationReport } from "../types.js";
 import { readUtf8 } from "../utils/fs.js";
 import { readConnectionConfig, validateWebsiteUrl } from "./config.js";
@@ -50,11 +50,8 @@ export function buildPublishPayload(
     throw new Error(`Cannot publish task: task.toml [metadata] missing valid 40-char base_commit`);
   }
 
-  const failToPass = JSON.parse(readUtf8(f2pPath)) as string[];
-  const passToPass = JSON.parse(readUtf8(p2pPath)) as string[];
-  if (!Array.isArray(failToPass) || !Array.isArray(passToPass)) {
-    throw new Error("fail_to_pass.json and pass_to_pass.json must be JSON arrays.");
-  }
+  const failToPass = validateTestManifestArray(JSON.parse(readUtf8(f2pPath)), "tests/fail_to_pass.json");
+  const passToPass = validateTestManifestArray(JSON.parse(readUtf8(p2pPath)), "tests/pass_to_pass.json");
 
   const reportPath = path.join(resolved, "validation", "report.json");
   const validationReport = fs.existsSync(reportPath)
@@ -124,6 +121,7 @@ export async function publishTaskToWebsite(
 
   const response = await fetch(targetUrl, {
     method: "POST",
+    redirect: "manual",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
@@ -132,6 +130,12 @@ export async function publishTaskToWebsite(
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(options.timeoutMs ?? 30_000),
   });
+
+  if (response.status >= 300 && response.status < 400) {
+    throw new Error(
+      `Website publish refused HTTP redirect (${response.status}) from "${targetUrl}" to prevent leaking task data over untrusted hops.`
+    );
+  }
 
   const text = await response.text();
   let responseBody: unknown = text;

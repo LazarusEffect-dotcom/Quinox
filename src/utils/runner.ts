@@ -107,7 +107,17 @@ export function runCommand(options: RunCommandOptions): Promise<RunCommandOutput
                 }
               }
             }
-            pipeGraceTimer = setTimeout(() => finish(null), 2000);
+            pipeGraceTimer = setTimeout(() => {
+              try {
+                child.stdout?.destroy();
+                child.stderr?.destroy();
+                child.stdin?.destroy();
+                child.unref();
+              } catch {
+                // ignore cleanup errors
+              }
+              finish(null);
+            }, 2000);
           }, timeoutMs)
         : undefined;
 

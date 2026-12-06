@@ -4,6 +4,18 @@ import type { SpecValidationResult } from "../types.js";
 import { hasCrlf, readUtf8 } from "../utils/fs.js";
 import { runCommand } from "../utils/runner.js";
 
+/** Parse and validate a SWE-bench test manifest JSON array (must be non-empty array of non-empty strings). */
+export function validateTestManifestArray(parsed: unknown, label: string): string[] {
+  if (
+    !Array.isArray(parsed) ||
+    parsed.length === 0 ||
+    !parsed.every((x): x is string => typeof x === "string" && x.trim().length > 0)
+  ) {
+    throw new Error(`${label} must be a non-empty array of non-empty test file path strings`);
+  }
+  return parsed;
+}
+
 /** Extract `base_commit` from the `[metadata]` section of `task.toml`, ignoring comments. */
 export function parseMetadataBaseCommit(tomlText: string): string | undefined {
   let inMetadata = false;
@@ -11,7 +23,8 @@ export function parseMetadataBaseCommit(tomlText: string): string | undefined {
     const stripped = rawLine.replace(/#.*$/, "").trim();
     if (!stripped) continue;
     if (stripped.startsWith("[")) {
-      inMetadata = stripped === "[metadata]";
+      const headerMatch = /^\[\s*([^\]]+?)\s*\]$/.exec(stripped);
+      inMetadata = headerMatch?.[1] === "metadata";
       continue;
     }
     if (inMetadata) {
@@ -90,12 +103,9 @@ export async function validateHarborTaskSpec(taskDir: string): Promise<SpecValid
     const jp = path.join(resolved, jsonRel);
     if (fs.existsSync(jp)) {
       try {
-        const parsed = JSON.parse(readUtf8(jp));
-        if (!Array.isArray(parsed) || parsed.length === 0 || !parsed.every((x) => typeof x === "string")) {
-          errors.push(`${jsonRel} must be a non-empty array of test file path strings`);
-        }
+        validateTestManifestArray(JSON.parse(readUtf8(jp)), jsonRel);
       } catch (err) {
-        errors.push(`${jsonRel} is invalid JSON: ${(err as Error).message}`);
+        errors.push((err as Error).message);
       }
     }
   }

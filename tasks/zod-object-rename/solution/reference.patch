@@ -24,7 +24,7 @@ index 34aca44..b7b32e5 100644
        return util.partial(ZodOptional, this, args[0]);
      },
 diff --git a/packages/zod/src/v4/core/util.ts b/packages/zod/src/v4/core/util.ts
-index 8835801..e4ee9fb 100644
+index 8835801..b0680ec 100644
 --- a/packages/zod/src/v4/core/util.ts
 +++ b/packages/zod/src/v4/core/util.ts
 @@ -766,6 +766,71 @@ export function pick(schema: schemas.$ZodObject, mask: Record<string, unknown>):
@@ -35,7 +35,7 @@ index 8835801..e4ee9fb 100644
 +  Shape extends schemas.$ZodLooseShape,
 +  Mapping extends Partial<Record<keyof Shape, string>>,
 +> = Flatten<{
-+  [K in keyof Shape & string as K extends keyof Mapping
++  [K in keyof Shape as K extends keyof Mapping
 +    ? Mapping[K] extends string
 +      ? Mapping[K]
 +      : K
