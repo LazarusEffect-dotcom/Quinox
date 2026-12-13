@@ -16,6 +16,7 @@ import {
   getAggregateStats,
 } from "@/lib/quinox-data";
 import { CopyButton } from "./copy-button";
+import { AnimatedSphere } from "./animated-sphere";
 import { cn } from "@/lib/utils";
 
 const HERO_COMMAND =
@@ -58,10 +59,11 @@ export function HomeHero() {
 
   return (
     <section className="relative border-b border-border overflow-hidden">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-12 pb-16 lg:pt-20 lg:pb-22">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-10 pb-14 lg:pt-16 lg:pb-20">
+        {/* Top Hero Band: Editorial Pitch + Unobstructed AnimatedSphere */}
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Editorial Pitch (Stripe clarity + Pentagram typography) */}
-          <div className="lg:col-span-7 space-y-7">
+          <div className="lg:col-span-7 space-y-6 sm:space-y-7">
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-muted-foreground">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border bg-card text-foreground font-medium">
                 <span
@@ -122,13 +124,13 @@ export function HomeHero() {
             </div>
 
             {/* Instant Copyable One-Liner */}
-            <div className="max-w-xl rounded-md border border-border bg-card p-2 pl-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0 overflow-x-auto">
+            <div className="w-full rounded-md border border-border bg-card/95 p-2 pl-3.5 flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2 min-w-0 overflow-x-auto">
                 <Terminal
                   className="w-3.5 h-3.5 text-muted-foreground shrink-0"
                   aria-hidden="true"
                 />
-                <code className="font-mono text-xs text-foreground whitespace-nowrap">
+                <code className="font-mono text-[11.5px] text-foreground whitespace-nowrap">
                   {HERO_COMMAND}
                 </code>
               </div>
@@ -140,9 +142,29 @@ export function HomeHero() {
             </div>
           </div>
 
-          {/* Right Interactive Pipeline Workbench (Obsidian Terminal Surface) */}
-          <div className="lg:col-span-5">
-            <div className="rounded-lg border border-terminal-border bg-terminal-bg text-terminal-fg shadow-lg overflow-hidden">
+          {/* Right Signature Animated ASCII Sphere */}
+          <div className="lg:col-span-5 flex items-center justify-center">
+            <div className="relative w-[270px] h-[270px] sm:w-[340px] sm:h-[340px] lg:w-[410px] lg:h-[410px] flex items-center justify-center pointer-events-none select-none">
+              <div
+                className="absolute -inset-6 rounded-full"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(248,247,243,0.82) 0%, rgba(248,247,243,0.42) 52%, transparent 74%)",
+                }}
+                aria-hidden="true"
+              />
+              <div className="relative w-full h-full">
+                <AnimatedSphere />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Lower Hero Band: Interactive Pipeline Workbench + Architectural Proof Matrix */}
+        <div className="mt-12 lg:mt-14 pt-10 border-t border-border grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          {/* Interactive Pipeline Workbench (Obsidian Terminal Surface) */}
+          <div className="lg:col-span-7 flex">
+            <div className="w-full rounded-lg border border-terminal-border bg-terminal-bg text-terminal-fg shadow-lg overflow-hidden flex flex-col">
               {/* Terminal Top Bar */}
               <div className="px-4 py-3 border-b border-terminal-border bg-terminal-surface flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -216,36 +238,36 @@ export function HomeHero() {
               </div>
 
               {/* Live Stage Output */}
-              <div className="p-4 sm:p-5 space-y-4">
-                <div className="space-y-1">
+              <div className="p-4 sm:p-5 space-y-4 flex-1 flex flex-col justify-between">
+                <div className="space-y-3">
                   <div className="text-xs font-medium text-terminal-fg">
                     {stage.name} — {stage.tagline}
                   </div>
-                </div>
 
-                <div
-                  className="rounded-md border border-terminal-border bg-[#0F100E] p-3.5 font-mono text-[11.5px] leading-[1.65] overflow-x-auto min-h-[168px]"
-                  aria-live="polite"
-                >
-                  {stage.terminalLines.map((line, i) => {
-                    const isPrompt = line.startsWith("$");
-                    const isSuccess = line.startsWith("✓");
-                    return (
-                      <div
-                        key={`${stage.id}-${i}`}
-                        className={cn(
-                          "whitespace-pre",
-                          isPrompt
-                            ? "text-terminal-fg font-medium"
-                            : isSuccess
-                              ? "text-terminal-accent pt-1"
-                              : "text-terminal-muted"
-                        )}
-                      >
-                        {line}
-                      </div>
-                    );
-                  })}
+                  <div
+                    className="rounded-md border border-terminal-border bg-[#0F100E] p-3.5 font-mono text-[11.5px] leading-[1.65] overflow-x-auto min-h-[168px]"
+                    aria-live="polite"
+                  >
+                    {stage.terminalLines.map((line, i) => {
+                      const isPrompt = line.startsWith("$");
+                      const isSuccess = line.startsWith("✓");
+                      return (
+                        <div
+                          key={`${stage.id}-${i}`}
+                          className={cn(
+                            "whitespace-pre",
+                            isPrompt
+                              ? "text-terminal-fg font-medium"
+                              : isSuccess
+                                ? "text-terminal-accent pt-1"
+                                : "text-terminal-muted"
+                          )}
+                        >
+                          {line}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Output Artifacts Footer */}
@@ -268,55 +290,63 @@ export function HomeHero() {
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Architectural Proof Strip (MUJI calm + tabular precision) */}
-        <div className="mt-14 pt-8 border-t border-border grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          <div className="space-y-1">
-            <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-foreground">
-              {stats.totalTasks} / {stats.totalTasks}
+          {/* Architectural Proof Matrix (2x2 MUJI Specification Cards) */}
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3.5 sm:gap-4">
+            <div className="rounded-lg border border-border bg-card/95 p-4 sm:p-5 flex flex-col justify-between gap-3">
+              <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+                {stats.totalTasks} / {stats.totalTasks}
+              </div>
+              <div className="space-y-1">
+                <div className="text-sm font-medium text-foreground">
+                  Validated Task Packages
+                </div>
+                <div className="text-xs text-muted-foreground leading-relaxed">
+                  {stats.curatedCount} curated blueprints + {stats.dynamicCount} dynamic AST
+                </div>
+              </div>
             </div>
-            <div className="text-sm font-medium text-foreground">
-              Validated Task Packages
-            </div>
-            <div className="text-xs text-muted-foreground">
-              {stats.curatedCount} curated blueprints + {stats.dynamicCount} dynamic AST
-            </div>
-          </div>
 
-          <div className="space-y-1">
-            <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-verified">
-              0.0 → 1.0
+            <div className="rounded-lg border border-border bg-card/95 p-4 sm:p-5 flex flex-col justify-between gap-3">
+              <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-verified">
+                0.0 → 1.0
+              </div>
+              <div className="space-y-1">
+                <div className="text-sm font-medium text-foreground">
+                  Harbor Reward Matrix
+                </div>
+                <div className="text-xs text-muted-foreground leading-relaxed">
+                  All nop fail (0.0), all oracle pass (1.0), 8/8 mutations caught
+                </div>
+              </div>
             </div>
-            <div className="text-sm font-medium text-foreground">
-              Harbor Reward Matrix
-            </div>
-            <div className="text-xs text-muted-foreground">
-              All nop fail (0.0), all oracle pass (1.0), 8/8 mutations caught
-            </div>
-          </div>
 
-          <div className="space-y-1">
-            <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-foreground">
-              {stats.totalRegression.toLocaleString()}
+            <div className="rounded-lg border border-border bg-card/95 p-4 sm:p-5 flex flex-col justify-between gap-3">
+              <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+                {stats.totalRegression.toLocaleString()}
+              </div>
+              <div className="space-y-1">
+                <div className="text-sm font-medium text-foreground">
+                  Regression Tests Preserved
+                </div>
+                <div className="text-xs text-muted-foreground leading-relaxed">
+                  + {stats.totalFeature} new Vitest + compile-mode feature assertions
+                </div>
+              </div>
             </div>
-            <div className="text-sm font-medium text-foreground">
-              Regression Tests Preserved
-            </div>
-            <div className="text-xs text-muted-foreground">
-              + {stats.totalFeature} new Vitest + compile-mode feature assertions
-            </div>
-          </div>
 
-          <div className="space-y-1">
-            <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-foreground">
-              {PROJECT_META.cliUnitTestsPassed} / {PROJECT_META.cliUnitTestsTotal}
-            </div>
-            <div className="text-sm font-medium text-foreground">
-              CLI Unit Tests Passing
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Zero runtime dependencies added to colinhacks/zod
+            <div className="rounded-lg border border-border bg-card/95 p-4 sm:p-5 flex flex-col justify-between gap-3">
+              <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+                {PROJECT_META.cliUnitTestsPassed} / {PROJECT_META.cliUnitTestsTotal}
+              </div>
+              <div className="space-y-1">
+                <div className="text-sm font-medium text-foreground">
+                  CLI Unit Tests Passing
+                </div>
+                <div className="text-xs text-muted-foreground leading-relaxed">
+                  Zero runtime dependencies added to colinhacks/zod
+                </div>
+              </div>
             </div>
           </div>
         </div>

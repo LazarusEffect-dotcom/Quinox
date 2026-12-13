@@ -10,7 +10,7 @@ This Next.js (`16.0.10`) + React (`19.2.0`) + Tailwind CSS v4 application in `ui
 
 ## 2. Pages & Routes
 
-1. `/` (`ui/app/page.tsx`) — **Landing Monograph:** Editorial hero + live interactive 5-stage pipeline terminal, Duolingo-inspired 4-step milestone quickstart (`curated`, `dynamic`, `spec` modes), interactive pipeline stage inspector, searchable 8-task preview, Harbor validation proof snapshot, and Dockerfile reproducibility section.
+1. `/` (`ui/app/page.tsx`) — **Landing Monograph:** Editorial hero paired with the rotating Unicode `AnimatedSphere` (`ui/components/quinox/animated-sphere.tsx`) and live interactive 5-stage pipeline terminal + 2×2 proof matrix, Duolingo-inspired 4-step milestone quickstart (`curated`, `dynamic`, `spec` modes), interactive pipeline stage inspector, searchable 8-task preview, Harbor validation proof snapshot, and Dockerfile reproducibility section.
 2. `/tasks` (`ui/app/tasks/page.tsx`) — **Tasks Explorer:** Full-text search, multi-facet filters (origin, Zod surface, difficulty, mutation strength), sorting, Card/Table view toggle, active filter chips, and actionable empty states.
 3. `/tasks/[id]` (`ui/app/tasks/[id]/page.tsx`) — **Task Specification Sheet:** Statically generated pages for all 8 Zod tasks with Requirements, Acceptance Criteria, Edge Cases, Non-goals, 3-pass Harbor validation breakdown, changed files, reproduction commands, and interactive `quinox.task.v1` payload tester.
 4. `/validation` (`ui/app/validation/page.tsx`) — **Harbor Validation Dashboard:** KPI summary strip, toggleable Mutation Sensitivity / Docker Duration visual comparison, sortable matrix table with expandable mutation notes, and the 6 documented engineering failure resolutions.
@@ -19,7 +19,7 @@ This Next.js (`16.0.10`) + React (`19.2.0`) + Tailwind CSS v4 application in `ui
 
 ## 3. Global Navigation & Keyboard Workflow
 
-- Persistent `SiteShell` (`ui/components/quinox/site-shell.tsx`) with sticky `SiteHeader`, accessible mobile navigation drawer, `SiteFooter`, and Linear-style `⌘K` / `Ctrl+K` `CommandPalette` for instant keyboard navigation across pages, tasks, and CLI commands.
+- Persistent `SiteShell` (`ui/components/quinox/site-shell.tsx`) with a global fixed Antigravity-inspired black `InteractiveDotField` background canvas (`ui/components/quinox/interactive-dot-field.tsx`), sticky translucent `SiteHeader`, accessible mobile navigation drawer, `SiteFooter`, and Linear-style `⌘K` / `Ctrl+K` `CommandPalette` for instant keyboard navigation across pages, tasks, and CLI commands.
 
 ## 4. Running & Verifying Locally
 

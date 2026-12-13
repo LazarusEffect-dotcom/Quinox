@@ -4,7 +4,7 @@ import { PROJECT_META } from "@/lib/quinox-data";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-background">
+    <footer className="relative z-10 border-t border-border bg-background/85 backdrop-blur-[2px]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-12 lg:py-14">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5 space-y-3">
