@@ -1,25 +1,19 @@
-import { Navigation } from "@/components/landing/navigation";
-import { HeroSection } from "@/components/landing/hero-section";
-import { HowItWorksSection } from "@/components/landing/how-it-works-section";
-import { GeneratedTasksSection } from "@/components/landing/generated-tasks-section";
-import { ValidationMatrixSection } from "@/components/landing/validation-matrix-section";
-import { DevelopersSection } from "@/components/landing/developers-section";
-import { InfrastructureSection } from "@/components/landing/infrastructure-section";
-import { CtaSection } from "@/components/landing/cta-section";
-import { FooterSection } from "@/components/landing/footer-section";
+import { HomeHero } from "@/components/quinox/home-hero";
+import { HomeOnboarding } from "@/components/quinox/home-onboarding";
+import { HomePipeline } from "@/components/quinox/home-pipeline";
+import { HomeTasksPreview } from "@/components/quinox/home-tasks-preview";
+import { HomeValidationSnapshot } from "@/components/quinox/home-validation-snapshot";
+import { HomeArchitectureCta } from "@/components/quinox/home-architecture-cta";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <main className="relative min-h-screen overflow-x-hidden noise-overlay">
-      <Navigation />
-      <HeroSection />
-      <HowItWorksSection />
-      <GeneratedTasksSection />
-      <ValidationMatrixSection />
-      <DevelopersSection />
-      <InfrastructureSection />
-      <CtaSection />
-      <FooterSection />
-    </main>
+    <>
+      <HomeHero />
+      <HomeOnboarding />
+      <HomePipeline />
+      <HomeTasksPreview />
+      <HomeValidationSnapshot />
+      <HomeArchitectureCta />
+    </>
   );
 }

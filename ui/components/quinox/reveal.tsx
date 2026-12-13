@@ -15,22 +15,22 @@ export function Reveal({ children, className = "" }: RevealProps) {
     const el = ref.current;
     if (!el) return;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReducedMotion) {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       setVisible(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry?.isIntersecting) {
           setVisible(true);
           observer.disconnect();
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.05, rootMargin: "0px 0px -30px 0px" }
     );
 
     observer.observe(el);
@@ -38,11 +38,7 @@ export function Reveal({ children, className = "" }: RevealProps) {
   }, []);
 
   return (
-    <div
-      ref={ref}
-      data-visible={visible}
-      className={`reveal-section ${className}`}
-    >
+    <div ref={ref} data-visible={visible} className={`reveal-section ${className}`}>
       {children}
     </div>
   );

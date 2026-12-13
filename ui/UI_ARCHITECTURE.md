@@ -1,63 +1,34 @@
-# Quinox UI — Architecture & Documentation
+# Quinox UI — Redesigned Architecture & Design System
 
-This Next.js (`16.0.10`) + Tailwind CSS + shadcn/ui application in `ui/` is the web showcase for the **Quinox (`quinox`)** CLI — the automated Innodata AI Hackathon Track 1 Coding Task Factory for `colinhacks/zod` (`v4.6.7`).
+This Next.js (`16.0.10`) + React (`19.2.0`) + Tailwind CSS v4 application in `ui/` is the redesigned web experience and local publish receiver for **Quinox (`quinox`)** — the automated Track 1 Coding Task Factory CLI for `colinhacks/zod` (`v4.6.7`).
 
-## 1. Existing UI Structure
+## 1. Visual & Interaction System
 
-- `ui/app/layout.tsx` & `ui/app/globals.css` — Root layout (`Instrument Sans`, `Instrument Serif`, `JetBrains Mono`) and light editorial theme tokens.
-- `ui/app/page.tsx` — Main landing page composing the 13 sections from `ui/components/landing/`.
-- `ui/components/ui/` — Reusable shadcn/ui primitives (`button.tsx`, etc.).
+- **Palette (`ui/app/globals.css`):** Warm architectural paper ground (`#F8F7F3`), crisp specification sheets (`#FFFFFF`), deep obsidian ink (`#121311`), quiet hairlines (`#E2DED5`), obsidian CLI terminals (`#141513`), and strictly semantic verification accents (`#0E6B4B` verified, `#9A5513` caution, `#B0362A` alert, `#224C7A` dynamic).
+- **Typography (`ui/app/layout.tsx`):** `Instrument Sans` for crisp UI and headlines, `Newsreader` (italic optical serif) for restrained editorial emphasis, and `IBM Plex Mono` (`tabular-nums`) for commands, commit SHAs, file paths, and Harbor reward metrics.
+- **Motion & Accessibility:** Purposeful `150ms–480ms` transitions (`cubic-bezier(0.22, 1, 0.36, 1)`), global `prefers-reduced-motion` compliance, skip-to-content link, visible focus rings, and non-color-only semantic badges.
 
-## 2. Updated Website Architecture
+## 2. Pages & Routes
 
-The generic SaaS template was customized in-place while preserving the original colour palette, typography, spacing, and `AnimatedSphere` hero visual:
-- Replaced `testimonials-section.tsx` with `generated-tasks-section.tsx` (**Generated Tasks Explorer**).
-- Replaced `pricing-section.tsx` with `validation-matrix-section.tsx` (**Harbor 0.25.0 Validation Matrix**).
-- Centralized all project metadata, task packages, validation results, and CLI commands in `ui/lib/quinox-data.ts`.
+1. `/` (`ui/app/page.tsx`) — **Landing Monograph:** Editorial hero + live interactive 5-stage pipeline terminal, Duolingo-inspired 4-step milestone quickstart (`curated`, `dynamic`, `spec` modes), interactive pipeline stage inspector, searchable 8-task preview, Harbor validation proof snapshot, and Dockerfile reproducibility section.
+2. `/tasks` (`ui/app/tasks/page.tsx`) — **Tasks Explorer:** Full-text search, multi-facet filters (origin, Zod surface, difficulty, mutation strength), sorting, Card/Table view toggle, active filter chips, and actionable empty states.
+3. `/tasks/[id]` (`ui/app/tasks/[id]/page.tsx`) — **Task Specification Sheet:** Statically generated pages for all 8 Zod tasks with Requirements, Acceptance Criteria, Edge Cases, Non-goals, 3-pass Harbor validation breakdown, changed files, reproduction commands, and interactive `quinox.task.v1` payload tester.
+4. `/validation` (`ui/app/validation/page.tsx`) — **Harbor Validation Dashboard:** KPI summary strip, toggleable Mutation Sensitivity / Docker Duration visual comparison, sortable matrix table with expandable mutation notes, and the 6 documented engineering failure resolutions.
+5. `/cli` (`ui/app/cli/page.tsx`) — **CLI Workbench & Live API Receiver:** Interactive flag builder with real syntax/URL/integer validation matching `src/cli.ts`, plus a live local `POST /api/v1/tasks` tester and session payload feed.
+6. `/api/v1/tasks` (`ui/app/api/v1/tasks/route.ts`) — **Local Dev Publish Receiver:** Implements `GET`, `POST` (with Bearer auth enforcement, schema validation, and blind-mode tracking), and `DELETE` against an honest in-memory local dev store.
 
-## 3. Section-by-Section Component Mapping
+## 3. Global Navigation & Keyboard Workflow
 
-1. `navigation.tsx` — Quinox CLI navbar with smooth-scroll anchors (`Pipeline`, `Tasks`, `Validation`, `Architecture`, `CLI`).
-2. `hero-section.tsx` — Hero banner with `AnimatedSphere`, Zod `v4.6.7` / Harbor `0.25.0` eyebrow, and primary CTAs.
-3. `features-section.tsx` — 6 core capabilities (Repository Inspection, Task Discovery, Task Specification, Reference Implementation, Automated Validation, Task Packaging).
-4. `how-it-works-section.tsx` — 8-step automated pipeline from `quinox inspect` to `quinox publish`.
-5. `infrastructure-section.tsx` — Conceptual flow diagram, pinned base commit (`b500a2ee...`), detached Git worktrees, and Docker/Vitest isolation.
-6. `metrics-section.tsx` — Verified project metrics (`8 / 8` validated tasks, `0.0 -> 1.0` Harbor reward matrix, `8 / 8` mutation controls caught, `13 / 13` CLI unit tests passing).
-7. `integrations-section.tsx` — Actual toolchain (`Zod`, `Harbor 0.25.0`, `Docker`, `Git`, `TypeScript`, `Vitest`, `Node.js`).
-8. `security-section.tsx` — Reliability & hygiene safeguards (pinned commit, isolated worktrees, no solution leakage, credential-safe handling).
-9. `developers-section.tsx` — Interactive **Quinox CLI Command Center** (`quinox run`, `inspect`, `discover`, `plan`, `generate`, `check --mutate`, `publish`) with copy-to-clipboard and local quickstart.
-10. `generated-tasks-section.tsx` — Filterable (`All`, `Curated`, `Dynamic`) and expandable explorer for all 8 Zod tasks.
-11. `validation-matrix-section.tsx` — Harbor `nop` (`0.0`), `oracle` (`1.0`), and semantic mutation explanation + 8-task validation table.
-12. `cta-section.tsx` — Final call-to-action linking to Generated Tasks and Validation Matrix.
-13. `footer-section.tsx` — Quinox branding and repository links.
+- Persistent `SiteShell` (`ui/components/quinox/site-shell.tsx`) with sticky `SiteHeader`, accessible mobile navigation drawer, `SiteFooter`, and Linear-style `⌘K` / `Ctrl+K` `CommandPalette` for instant keyboard navigation across pages, tasks, and CLI commands.
 
-## 4. Data Organization
-
-All presentation data lives in `ui/lib/quinox-data.ts` (`PROJECT_META`, `TASKS`, `CLI_COMMANDS`, `METRICS`) with TypeScript interfaces (`TaskPackage`, `CliCommand`).
-
-## 5. Source of Technical Information
-
-Every task ID, reward value, regression/feature test count, mutation note, and CLI command is sourced directly from:
-- `README.md`
-- `VALIDATION_EVIDENCE.md`
-- `docs/validation-summary.json`
-- `docs/dynamic-validation-summary.json`
-
-## 6. Running the UI Locally
+## 4. Running & Verifying Locally
 
 ```bash
 cd ui
-npm install   # or pnpm install
+npm install
+npm run typecheck
+npm run build
 npm run dev
 ```
 
-To build for production:
-
-```bash
-cd ui
-npm run build
-```
-
-## 7. Scope Confirmation
-
-All modifications are strictly confined to `ui/`. Zero CLI source files, task packages, or root configuration files were modified.
+All changes remain strictly confined to `ui/`. Zero CLI source files, Harbor task packages, or root workspace files were modified.
